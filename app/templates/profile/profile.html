@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}Mi Perfil{% endblock %}
+
+{% block content %}
+<section class="profile-page">
+    <div class="container">
+
+        <!-- CABECERA PERFIL -->
+        <div class="profile-header">
+            <div class="profile-avatar">
+                {{ session.get('nombres', 'U')[0].upper() }}
+            </div>
+            <div>
+                <p class="profile-header-name">
+                    {{ session.get('nombres') }} {{ session.get('apellido_paterno') }}
+                </p>
+                <p class="profile-header-role">
+                    {{ session.get('rol_nombre', 'Cliente') }}
+                </p>
+            </div>
+        </div>
+
+        <!-- ACCESOS RÁPIDOS -->
+        <div class="row g-4">
+
+            <div class="col-sm-6 col-lg-3">
+                <a href="{{ url_for('profile.telefonos') }}" class="text-decoration-none">
+                    <div class="profile-shortcut-card">
+                        <div class="profile-shortcut-icon">&#128222;</div>
+                        <h6 class="profile-shortcut-title">Mis teléfonos</h6>
+                        <p class="profile-shortcut-desc">
+                            Agrega y administra tus números de contacto.
+                        </p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-sm-6 col-lg-3">
+                <a href="{{ url_for('profile.direcciones') }}" class="text-decoration-none">
+                    <div class="profile-shortcut-card">
+                        <div class="profile-shortcut-icon">&#128205;</div>
+                        <h6 class="profile-shortcut-title">Mis direcciones</h6>
+                        <p class="profile-shortcut-desc">
+                            Guarda tus direcciones para futuros pedidos.
+                        </p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-sm-6 col-lg-3">
+                <a href="{{ url_for('profile.pedidos') }}" class="text-decoration-none">
+                    <div class="profile-shortcut-card">
+                        <div class="profile-shortcut-icon">&#128230;</div>
+                        <h6 class="profile-shortcut-title">Mis pedidos</h6>
+                        <p class="profile-shortcut-desc">
+                            Revisa tus compras, pagos y estado de entrega.
+                        </p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-sm-6 col-lg-3">
+                <a href="{{ url_for('profile.editar_perfil') }}" class="text-decoration-none">
+                    <div class="profile-shortcut-card">
+                        <div class="profile-shortcut-icon">&#9999;&#65039;</div>
+                        <h6 class="profile-shortcut-title">Editar perfil</h6>
+                        <p class="profile-shortcut-desc">
+                            Actualiza tus datos personales y correo electrónico.
+                        </p>
+                    </div>
+                </a>
+            </div>
+
+        </div>
+    </div>
+</section>
+{% endblock %}

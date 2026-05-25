@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+
+{% block title %}Detalle del pedido #{{ compra.venID }}{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+
+        <!-- CABECERA -->
+        <div class="profile-page-header">
+            <div>
+                <h2>&#128230; Detalle del pedido</h2>
+                <p>Revisa la información completa de tu compra.</p>
+            </div>
+            <a href="{{ url_for('profile.pedidos') }}" class="btn btn-outline-main">
+                &#8592; Volver a mis pedidos
+            </a>
+        </div>
+
+        <div class="order-detail-card">
+
+            <!-- HEADER: ID + ESTADO -->
+            <div class="order-detail-header">
+                <p class="order-detail-id">Pedido #{{ compra.venID }}</p>
+
+                {% if compra.estadoEnvio == 'No enviado' %}
+                    <span class="badge-order-pending">&#9679; No enviado</span>
+                {% elif compra.estadoEnvio == 'Enviado' %}
+                    <span class="badge-order-sent">&#9679; Enviado</span>
+                {% elif compra.estadoEnvio == 'Entregado' %}
+                    <span class="badge-order-done">&#9679; Entregado</span>
+                {% else %}
+                    <span class="badge-order-default">&#9679; Sin estado</span>
+                {% endif %}
+            </div>
+
+            <!-- INFORMACIÓN GENERAL -->
+            <div class="mb-4">
+                <div class="order-detail-row">
+                    <span class="order-detail-label">Total</span>
+                    <span class="order-detail-value" style="font-size:1.15rem;color:var(--brand);">
+                        S/. {{ compra.venTotal }}
+                    </span>
+                </div>
+                <div class="order-detail-row">
+                    <span class="order-detail-label">Tipo de entrega</span>
+                    <span class="order-detail-value">{{ compra.tipoEntrega if compra.tipoEntrega else '—' }}</span>
+                </div>
+                <div class="order-detail-row">
+                    <span class="order-detail-label">Fecha</span>
+                    <span class="order-detail-value">{{ compra.venFechaRegistro }}</span>
+                </div>
+
+                {% if compra.comNumero %}
+                    <div class="order-detail-row">
+                        <span class="order-detail-label">Comprobante</span>
+                        <span class="order-detail-value">{{ compra.tipoComprobante }} &mdash; {{ compra.comNumero }}</span>
+                    </div>
+                {% else %}
+                    <div class="order-detail-row">
+                        <span class="order-detail-label">Comprobante</span>
+                        <span class="order-detail-value" style="color:var(--text-soft);">Sin comprobante registrado</span>
+                    </div>
+                {% endif %}
+
+                {% if compra.envCodigoRastreo %}
+                    <div class="order-detail-row">
+                        <span class="order-detail-label">Código de rastreo</span>
+                        <span class="order-detail-value">{{ compra.envCodigoRastreo }}</span>
+                    </div>
+                {% endif %}
+
+                {% if compra.envCodigoRecojo %}
+                    <div class="order-detail-row">
+                        <span class="order-detail-label">Código de recojo</span>
+                        <span class="order-detail-value">{{ compra.envCodigoRecojo }}</span>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- MENSAJE DEL VENDEDOR -->
+            {% if compra.envMensajeVendedor %}
+                <div class="profile-item-card mb-4" style="flex-direction:column;align-items:flex-start;gap:6px;">
+                    <p class="profile-item-label mb-1">&#128172; Mensaje del vendedor</p>
+                    <p class="profile-item-sub mb-0">{{ compra.envMensajeVendedor }}</p>
+                </div>
+            {% endif %}
+
+            <!-- EVIDENCIA -->
+            {% if compra.envImagenEvidencia %}
+                <div class="order-detail-row mb-4">
+                    <span class="order-detail-label">Evidencia</span>
+                    <a href="{{ url_for('static', filename=compra.envImagenEvidencia) }}"
+                       target="_blank"
+                       class="btn btn-sm btn-outline-main">
+                        &#128065; Ver archivo
+                    </a>
+                </div>
+            {% endif %}
+
+            <!-- PRODUCTOS -->
+            <div style="border-top:1px solid var(--border-xs);padding-top:24px;margin-top:8px;">
+                <h5 style="font-weight:800;color:var(--text);margin-bottom:16px;">
+                    &#127873; Productos comprados
+                </h5>
+
+                {% if detalles %}
+                    {% for item in detalles %}
+                        <div class="profile-item-card" style="padding:14px 18px;">
+                            <div>
+                                <p class="profile-item-value mb-0">{{ item.proNombre }}</p>
+                                <p class="profile-item-sub mb-0">Cantidad: {{ item.devCantidad }}</p>
+                            </div>
+                            <p class="profile-item-value mb-0" style="color:var(--brand);font-size:1rem;">
+                                S/. {{ item.devSubtotal }}
+                            </p>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p style="color:var(--text-soft);font-size:0.9rem;">No hay productos registrados.</p>
+                {% endif %}
+            </div>
+
+            <!-- ACCIONES -->
+            <div class="d-flex flex-wrap gap-2 mt-4" style="border-top:1px solid var(--border-xs);padding-top:20px;">
+                <a href="{{ url_for('profile.pedidos') }}" class="btn btn-outline-main">
+                    &#8592; Volver a pedidos
+                </a>
+
+                {% if compra.comNumero %}
+                    {% if compra.tipoComprobante == 'Boleta' %}
+                        <a href="{{ url_for('receipt.boleta_pdf', venta_id=compra.venID) }}"
+                           class="btn btn-main">
+                            &#128229; Descargar Boleta PDF
+                        </a>
+                    {% elif compra.tipoComprobante == 'Factura' %}
+                        <a href="{{ url_for('receipt.factura_pdf', venta_id=compra.venID) }}"
+                           class="btn btn-main">
+                            &#128229; Descargar Factura PDF
+                        </a>
+                    {% endif %}
+                {% endif %}
+            </div>
+
+        </div>
+
+    </div>
+</section>
+{% endblock %}

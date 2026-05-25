@@ -1,0 +1,71 @@
+{% extends 'admin/layout.html' %}
+
+{% block title %}Usuarios Admin{% endblock %}
+{% block page_title %}Usuarios{% endblock %}
+
+{% block content %}
+<div class="admin-panel">
+    <h5 class="admin-panel-title">Lista de usuarios</h5>
+
+    <div class="table-responsive">
+        <table class="table admin-table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Correo</th>
+                    <th>Nombre completo</th>
+                    <th>Rol</th>
+                    <th>Estado</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for usuario in usuarios %}
+                    <tr>
+                        <td>{{ usuario.usuID }}</td>
+                        <td>{{ usuario.usuUserName }}</td>
+                        <td>{{ usuario.usuCorreo }}</td>
+                        <td>{{ usuario.usuNombres }} {{ usuario.usuApellidoPaterno }} {{ usuario.usuApellidoMaterno }}</td>
+                        <td>{{ usuario.rolNombre }}</td>
+
+                        <td>
+                            {% if usuario.esuEstado == 'Activo' %}
+                                <span class="admin-badge badge-activo">{{ usuario.esuEstado }}</span>
+                            {% else %}
+                                <span class="admin-badge badge-inactivo">{{ usuario.esuEstado }}</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <div class="d-flex flex-column gap-2">
+                                <a href="{{ url_for('admin.detalle_usuario', usuario_id=usuario.usuID) }}" class="btn btn-sm btn-outline-main">
+                                    Ver detalle
+                                </a>
+
+                                <form action="{{ url_for('admin.cambiar_estado_usuario_route', usuario_id=usuario.usuID) }}" method="POST">
+                                    {% if usuario.esuEstado == 'Activo' %}
+                                        <button type="submit" class="btn btn-sm btn-outline-danger w-100">
+                                            Desactivar
+                                        </button>
+                                    {% else %}
+                                        <button type="submit" class="btn btn-sm btn-outline-success w-100">
+                                            Activar
+                                        </button>
+                                    {% endif %}
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            No hay usuarios registrados por ahora.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

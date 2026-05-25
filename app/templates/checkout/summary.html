@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block title %}Resumen de Compra{% endblock %}
+
+{% block content %}
+<section class="checkout-page">
+    <div class="container">
+
+        <!-- CABECERA -->
+        <div class="mb-4">
+            <h2 class="mb-1">Resumen de compra</h2>
+            <p class="mb-0" style="color:var(--text-soft);font-size:0.92rem;">
+                Revisa tus productos y selecciona el tipo de entrega.
+            </p>
+        </div>
+
+        <div class="row g-4 align-items-start">
+
+            <!-- ══════════════ LISTA DE PRODUCTOS ════════════ -->
+            <div class="col-lg-8">
+                <div class="card shadow-sm border-0 p-4">
+                    <h6 style="font-weight:800;color:var(--brand-deep);margin-bottom:16px;font-size:0.95rem;text-transform:uppercase;letter-spacing:0.4px;">
+                        Productos seleccionados
+                    </h6>
+
+                    {% for producto in productos %}
+                        <div class="checkout-product-row">
+                            <div>
+                                <p class="checkout-product-name mb-1">{{ producto.proNombre }}</p>
+                                <span class="checkout-product-qty">
+                                    {{ producto.decCantidad }} unidad{{ 'es' if producto.decCantidad != 1 else '' }}
+                                </span>
+                            </div>
+                            <span class="checkout-product-price">S/. {{ producto.decSubtotal }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- ══════════════ PANEL DERECHO ════════════════ -->
+            <div class="col-lg-4">
+                <div class="checkout-summary-card card shadow-sm border-0">
+
+                    <h6 style="font-weight:800;color:var(--brand-deep);margin-bottom:16px;font-size:0.95rem;text-transform:uppercase;letter-spacing:0.4px;">
+                        Detalle del pedido
+                    </h6>
+
+                    <!-- SUBTOTAL -->
+                    <div class="d-flex justify-content-between mb-1" style="font-size:0.92rem;color:var(--text-soft);">
+                        <span>Subtotal</span>
+                        <span style="font-weight:700;color:var(--text);">S/. {{ "%.2f"|format(subtotal) }}</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-3" style="font-size:0.92rem;color:var(--text-soft);">
+                        <span>Envío</span>
+                        <span style="color:var(--text-soft);">Según tipo de entrega</span>
+                    </div>
+
+                    <form action="{{ url_for('checkout.confirmar') }}" method="POST">
+
+                        <!-- TIPO ENTREGA -->
+                        <div class="mb-3">
+                            <label for="tipoEntrega" class="form-label">
+                                Tipo de entrega
+                            </label>
+                            <select
+                                class="form-select checkout-delivery-option"
+                                id="tipoEntrega"
+                                name="tipo_entrega"
+                                required
+                            >
+                                <option value="">— Seleccione —</option>
+                                <option value="1" {% if tipo_entrega_seleccionado == '1' %}selected{% endif %}>
+                                    Delivery a distintas zonas — S/. 0.00
+                                </option>
+                                <option value="2" {% if tipo_entrega_seleccionado == '2' %}selected{% endif %}>
+                                    Delivery local — + S/. 5.00
+                                </option>
+                                <option value="3" {% if tipo_entrega_seleccionado == '3' %}selected{% endif %}>
+                                    Recojo en tienda — Gratis
+                                </option>
+                            </select>
+                        </div>
+
+                        <hr style="border-color:var(--border-xs);">
+
+                        <!-- TOTAL -->
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span style="font-weight:700;color:var(--text-soft);font-size:0.9rem;">TOTAL</span>
+                        </div>
+                        <p class="checkout-total mb-4" id="totalFinal">
+                            S/. {{ "%.2f"|format(subtotal) }}
+                        </p>
+
+                        <button type="submit" class="btn btn-main w-100">
+                            Confirmar y pagar &#8594;
+                        </button>
+
+                        <p class="text-center mt-3 mb-0" style="font-size:0.78rem;color:var(--text-soft);">
+                            &#128274; Compra protegida · Sin cargos ocultos
+                        </p>
+
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById("tipoEntrega").addEventListener("change", function() {
+    let subtotal = parseFloat("{{ subtotal }}");
+    let total = subtotal;
+
+    if (this.value === "2") {
+        total += 5;
+    }
+
+    document.getElementById("totalFinal").innerText = "S/. " + total.toFixed(2);
+});
+</script>
+{% endblock %}

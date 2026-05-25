@@ -1,0 +1,247 @@
+{% extends 'payment/payment_layout.html' %}
+
+{% block title %}Pago del pedido{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-xl-10">
+
+            <!-- TÍTULO -->
+            <div class="mb-4">
+                <h2 class="fw-bold mb-1" style="color:var(--text);font-size:1.8rem;">
+                    Confirmar pago
+                </h2>
+                <p style="color:var(--text-soft);font-size:0.95rem;margin:0;">
+                    Revisa tu pedido, selecciona el método de pago y genera tu comprobante.
+                </p>
+            </div>
+
+            <form method="POST" action="{{ url_for('payment.procesar') }}">
+                <input type="hidden" name="venta_id" value="{{ compra.venID }}">
+
+                <div class="row g-4 align-items-start">
+
+                    <!-- ══════════════ COLUMNA IZQUIERDA: RESUMEN ══════════════ -->
+                    <div class="col-lg-5">
+
+                        <!-- TOTAL DESTACADO -->
+                        <div class="payment-section mb-4">
+                            <div class="payment-section-label">
+                                <span class="payment-section-num">1</span>
+                                <h6 class="payment-section-title">Resumen del pedido</h6>
+                            </div>
+
+                            <div class="payment-total-box">
+                                <p class="payment-total-label">Total a pagar</p>
+                                <p class="payment-total-amount">S/. {{ compra.venTotal }}</p>
+                            </div>
+
+                            <div class="payment-info-row">
+                                <span class="payment-info-label">Pedido</span>
+                                <span class="payment-info-dots"></span>
+                                <span class="payment-info-value">#{{ compra.venID }}</span>
+                            </div>
+
+                            <div class="payment-info-row">
+                                <span class="payment-info-label">Entrega</span>
+                                <span class="payment-info-dots"></span>
+                                <span class="payment-info-value">
+                                    {{ compra.tipoEntrega if compra.tipoEntrega else '—' }}
+                                </span>
+                            </div>
+
+                            <div class="payment-info-row">
+                                <span class="payment-info-label">Fecha</span>
+                                <span class="payment-info-dots"></span>
+                                <span class="payment-info-value">{{ compra.venFechaRegistro }}</span>
+                            </div>
+                        </div>
+
+                        <!-- DATOS DE CONTACTO -->
+                        <div class="payment-section">
+                            <div class="payment-section-label">
+                                <span class="payment-section-num">2</span>
+                                <h6 class="payment-section-title">Datos de contacto</h6>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="payment-field-label">
+                                    &#128222; Teléfono
+                                </label>
+                                <input
+                                    type="text"
+                                    class="form-control payment-contact-field"
+                                    value="{{ telefono if telefono else 'Sin teléfono registrado' }}"
+                                    readonly
+                                >
+                            </div>
+
+                            <div>
+                                <label class="payment-field-label">
+                                    &#128205; Dirección de entrega
+                                </label>
+                                <input
+                                    type="text"
+                                    class="form-control payment-contact-field"
+                                    value="{{ direccion if direccion else 'Sin dirección registrada' }}"
+                                    readonly
+                                >
+                                <div class="payment-form-hint mt-2">
+                                    &#9432; Para cambiar estos datos ve a tu perfil antes de pagar.
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- ══════════════ COLUMNA DERECHA: PAGO ══════════════════ -->
+                    <div class="col-lg-7">
+                        <div class="payment-section">
+
+                            <!-- MÉTODO DE PAGO -->
+                            <div class="payment-section-label">
+                                <span class="payment-section-num">3</span>
+                                <h6 class="payment-section-title">Método de pago</h6>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="payment-field-label mb-2">
+                                    Selecciona cómo vas a pagar
+                                </label>
+                                <select name="metodo_pago" class="form-select payment-method-select" required>
+                                    <option value="">— Elige un método —</option>
+                                    <option value="1">&#128242; Yape</option>
+                                    <option value="2">&#128242; Plin</option>
+                                    <option value="3">&#127981; Transferencia bancaria</option>
+                                </select>
+                                <div class="payment-form-hint mt-2">
+                                    Después de confirmar recibirás los datos para completar tu pago.
+                                </div>
+                            </div>
+
+                            <hr style="border-color:var(--border-xs);margin:20px 0;">
+
+                            <!-- COMPROBANTE -->
+                            <div class="payment-section-label">
+                                <span class="payment-section-num">4</span>
+                                <h6 class="payment-section-title">Tipo de comprobante</h6>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="payment-field-label mb-2">
+                                    Selecciona el comprobante que necesitas
+                                </label>
+                                <select id="tipo-comprobante" name="tipo_comprobante" class="form-select payment-voucher-select" required>
+                                    <option value="">— Elige el comprobante —</option>
+                                    <option value="1">&#128196; Boleta electrónica</option>
+                                    <option value="2">&#128197; Factura electrónica</option>
+                                </select>
+                            </div>
+
+                            <!-- BLOQUE DNI -->
+                            <div id="bloque-dni" class="mb-3" style="display:none;">
+                                <label class="payment-field-label">
+                                    DNI del titular
+                                </label>
+                                <input
+                                    type="text"
+                                    name="dni"
+                                    id="dni"
+                                    class="form-control mt-2"
+                                    maxlength="8"
+                                    pattern="[0-9]{8}"
+                                    inputmode="numeric"
+                                    placeholder="8 dígitos"
+                                >
+                                <div class="payment-form-hint mt-1">
+                                    Ingresa el DNI con el que se emitirá la boleta.
+                                </div>
+                            </div>
+
+                            <!-- BLOQUE RUC -->
+                            <div id="bloque-ruc" style="display:none;">
+                                <div class="mb-3">
+                                    <label class="payment-field-label">RUC</label>
+                                    <input
+                                        type="text"
+                                        name="ruc"
+                                        id="ruc"
+                                        class="form-control mt-2"
+                                        maxlength="11"
+                                        pattern="[0-9]{11}"
+                                        inputmode="numeric"
+                                        placeholder="11 dígitos"
+                                    >
+                                </div>
+                                <div class="mb-3">
+                                    <label class="payment-field-label">Razón social</label>
+                                    <input
+                                        type="text"
+                                        name="razon_social"
+                                        id="razon_social"
+                                        class="form-control mt-2"
+                                        placeholder="Nombre de la empresa"
+                                    >
+                                </div>
+                            </div>
+
+                            <!-- CTA -->
+                            <button type="submit" class="btn-pay mt-3">
+                                &#128274; Confirmar y pagar &nbsp;·&nbsp; S/. {{ compra.venTotal }}
+                            </button>
+
+                            <!-- TRUST BAR -->
+                            <div class="payment-trust-bar">
+                                <span class="payment-trust-item">
+                                    <span>&#128274;</span> Pago seguro
+                                </span>
+                                <span class="payment-trust-item">
+                                    <span>&#9989;</span> Sin costos ocultos
+                                </span>
+                                <span class="payment-trust-item">
+                                    <span>&#128221;</span> Comprobante incluido
+                                </span>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const tipo = document.getElementById("tipo-comprobante");
+    const bloqueDni = document.getElementById("bloque-dni");
+    const bloqueRuc = document.getElementById("bloque-ruc");
+    const dni = document.getElementById("dni");
+    const ruc = document.getElementById("ruc");
+    const razonSocial = document.getElementById("razon_social");
+
+    tipo.addEventListener("change", function () {
+        bloqueDni.style.display = "none";
+        bloqueRuc.style.display = "none";
+
+        dni.required = false;
+        ruc.required = false;
+        razonSocial.required = false;
+
+        if (this.value === "1") {
+            bloqueDni.style.display = "block";
+            dni.required = true;
+        }
+
+        if (this.value === "2") {
+            bloqueRuc.style.display = "block";
+            ruc.required = true;
+            razonSocial.required = true;
+        }
+    });
+});
+</script>
+{% endblock %}

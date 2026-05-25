@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+
+{% block title %}Mis Direcciones{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+
+        <!-- CABECERA -->
+        <div class="profile-page-header">
+            <div>
+                <h2>&#128205; Mis direcciones</h2>
+                <p>Administra las direcciones que usarás para tus pedidos.</p>
+            </div>
+            <a href="{{ url_for('profile.perfil') }}" class="btn btn-outline-main">
+                &#8592; Volver al perfil
+            </a>
+        </div>
+
+        <div class="row g-4">
+
+            <!-- FORMULARIO AGREGAR -->
+            <div class="col-lg-5">
+                <div class="profile-form-card">
+                    <h5>Agregar dirección</h5>
+
+                    <form action="{{ url_for('profile.agregar_direccion') }}" method="POST">
+                        <div class="mb-3">
+                            <label class="form-label">Tipo de dirección</label>
+                            <input type="text" name="tipo_direccion" class="form-control"
+                                   placeholder="Ej: Casa, trabajo" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Distrito</label>
+                            <select name="distrito_id" class="form-select" required>
+                                <option value="">Seleccione una ubicación</option>
+                                {% for distrito in distritos %}
+                                    <option value="{{ distrito.disID }}">
+                                        {{ distrito.departamento }} - {{ distrito.provincia }} - {{ distrito.disNombre }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Dirección</label>
+                            <input type="text" name="direccion" class="form-control"
+                                   placeholder="Ingrese la dirección exacta" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Referencia</label>
+                            <input type="text" name="referencia" class="form-control"
+                                   placeholder="Opcional">
+                        </div>
+
+                        <div class="form-check mb-4">
+                            <input class="form-check-input" type="checkbox" value="1"
+                                   name="principal" id="principalDireccion">
+                            <label class="form-check-label" for="principalDireccion">
+                                Marcar como predeterminada
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn btn-main w-100">
+                            Guardar dirección
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- LISTA DE DIRECCIONES -->
+            <div class="col-lg-7">
+                <div class="profile-list-card">
+                    <h5>Direcciones registradas</h5>
+
+                    {% if direcciones %}
+
+                        {% for direccion in direcciones %}
+                            <div class="profile-item-card" style="align-items:flex-start;">
+
+                                <!-- INFO -->
+                                <div style="flex:1;min-width:0;">
+                                    <p class="profile-item-label">Tipo</p>
+                                    <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                                        <p class="profile-item-value mb-0">{{ direccion.dirTipoDireccion }}</p>
+                                        {% if direccion.dirPrincipal %}
+                                            <span class="badge-default-item">&#10003; Predeterminada</span>
+                                        {% endif %}
+                                    </div>
+                                    <p class="profile-item-sub mb-1">{{ direccion.dirDireccion }}</p>
+                                    <p class="profile-item-sub mb-0" style="font-size:0.78rem;">
+                                        {{ direccion.departamento }} › {{ direccion.provincia }} › {{ direccion.distrito }}
+                                    </p>
+                                    {% if direccion.dirReferencia %}
+                                        <p class="profile-item-sub mb-0" style="font-size:0.78rem;">
+                                            Ref: {{ direccion.dirReferencia }}
+                                        </p>
+                                    {% endif %}
+                                </div>
+
+                                <!-- ACCIONES -->
+                                <div class="d-flex flex-column gap-2" style="flex-shrink:0;">
+                                    {% if not direccion.dirPrincipal %}
+                                        <form action="{{ url_for('profile.direccion_principal', dir_id=direccion.dirID) }}" method="POST">
+                                            <button type="submit" class="btn btn-sm btn-outline-main w-100">
+                                                Predeterminar
+                                            </button>
+                                        </form>
+                                    {% endif %}
+
+                                    <button type="button" class="btn btn-sm btn-outline-secondary"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#editarDireccion{{ direccion.dirID }}">
+                                        Editar
+                                    </button>
+
+                                    <form action="{{ url_for('profile.eliminar_direccion', dir_id=direccion.dirID) }}" method="POST">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger w-100">
+                                            Eliminar
+                                        </button>
+                                    </form>
+                                </div>
+
+                            </div>
+
+                            <!-- MODAL EDITAR -->
+                            <div class="modal fade" id="editarDireccion{{ direccion.dirID }}" tabindex="-1">
+                                <div class="modal-dialog modal-dialog-centered modal-lg">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title fw-bold">Editar dirección</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+
+                                        <form action="{{ url_for('profile.actualizar_direccion', dir_id=direccion.dirID) }}" method="POST">
+                                            <div class="modal-body">
+                                                <div class="mb-3">
+                                                    <label class="form-label">Tipo de dirección</label>
+                                                    <input type="text" name="tipo_direccion" class="form-control"
+                                                           value="{{ direccion.dirTipoDireccion }}" required>
+                                                </div>
+
+                                                <div class="mb-3">
+                                                    <label class="form-label">Distrito</label>
+                                                    <select name="distrito_id" class="form-select" required>
+                                                        {% for distrito in distritos %}
+                                                            <option value="{{ distrito.disID }}"
+                                                                {% if distrito.disNombre == direccion.distrito and distrito.provincia == direccion.provincia and distrito.departamento == direccion.departamento %}selected{% endif %}>
+                                                                {{ distrito.departamento }} - {{ distrito.provincia }} - {{ distrito.disNombre }}
+                                                            </option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+
+                                                <div class="mb-3">
+                                                    <label class="form-label">Dirección</label>
+                                                    <input type="text" name="direccion" class="form-control"
+                                                           value="{{ direccion.dirDireccion }}" required>
+                                                </div>
+
+                                                <div class="mb-3">
+                                                    <label class="form-label">Referencia</label>
+                                                    <input type="text" name="referencia" class="form-control"
+                                                           value="{{ direccion.dirReferencia if direccion.dirReferencia else '' }}">
+                                                </div>
+
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" value="1"
+                                                           name="principal"
+                                                           id="editarPrincipalDireccion{{ direccion.dirID }}"
+                                                           {% if direccion.dirPrincipal %}checked{% endif %}>
+                                                    <label class="form-check-label"
+                                                           for="editarPrincipalDireccion{{ direccion.dirID }}">
+                                                        Marcar como predeterminada
+                                                    </label>
+                                                </div>
+                                            </div>
+
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-outline-secondary"
+                                                        data-bs-dismiss="modal">
+                                                    Cancelar
+                                                </button>
+                                                <button type="submit" class="btn btn-main">
+                                                    Guardar cambios
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+
+                        {% endfor %}
+
+                    {% else %}
+                        <div style="text-align:center;padding:32px 0;">
+                            <span style="font-size:2.5rem;display:block;margin-bottom:12px;">&#128205;</span>
+                            <p style="color:var(--text-soft);font-size:0.9rem;margin:0;">
+                                Aún no tienes direcciones registradas.
+                            </p>
+                        </div>
+                    {% endif %}
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+{% endblock %}

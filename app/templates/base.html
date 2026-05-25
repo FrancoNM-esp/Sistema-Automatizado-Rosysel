@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="rosysel">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Rosysel V.G.{% endblock %}</title>
+    <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='img/Logo.jpeg') }}">
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    {% block extra_css %}{% endblock %}
+
+    <!-- Aplicar tema guardado antes del primer render -->
+    <script>
+    (function(){
+        try {
+            var t = localStorage.getItem('rosysel_theme');
+            if (t) document.documentElement.setAttribute('data-theme', t);
+        } catch(e) {}
+    })();
+    </script>
+</head>
+
+<body>
+
+    <!-- ═══════════════════════ NAVBAR ═══════════════════════ -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white custom-navbar">
+        <div class="container">
+
+            <a class="navbar-brand fw-bold brand-title d-flex align-items-center gap-2" href="{{ url_for('home.inicio') }}">
+                <img
+                    src="{{ url_for('static', filename='img/Logo.jpeg') }}"
+                    alt="Logo Rosysel"
+                    class="brand-logo"
+                >
+                <span>Rosysel V.G.</span>
+            </a>
+
+            <!-- Botón móvil: abre drawer lateral -->
+            <button
+                class="navbar-toggler border-0 shadow-none d-lg-none"
+                type="button"
+                data-bs-toggle="offcanvas"
+                data-bs-target="#navDrawer"
+                aria-controls="navDrawer"
+                aria-label="Abrir menú"
+            >
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- Menú desktop -->
+            <div class="collapse navbar-collapse d-none d-lg-flex">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('home.inicio') }}">Inicio</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('product.lista_productos') }}">Productos</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('favorite.ver_favoritos') }}">Favoritos</a>
+                    </li>
+
+                    <li class="nav-item position-relative">
+                        <a class="nav-link position-relative" href="{{ url_for('cart.ver_carrito') }}">
+                            Carrito
+                            {% if cart_count > 0 %}
+                                <span class="cart-badge">{{ cart_count }}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('profile.perfil') }}">Perfil</a>
+                    </li>
+
+                    {% if session.get('usuario_id') %}
+                        {% if session.get('rol_nombre') == 'Administrador' %}
+                            <li class="nav-item">
+                                <a class="nav-link fw-bold" href="{{ url_for('admin.dashboard') }}">Admin</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link fw-bold" href="{{ url_for('seller.dashboard') }}">Vendedor</a>
+                            </li>
+                        {% elif session.get('rol_nombre') == 'Vendedor' %}
+                            <li class="nav-item">
+                                <a class="nav-link fw-bold" href="{{ url_for('seller.dashboard') }}">Vendedor</a>
+                            </li>
+                        {% endif %}
+
+                        <li class="nav-item ms-lg-1">
+                            <span class="nav-link fw-bold nav-user-name">
+                                {{ session.get('nombres') }}
+                            </span>
+                        </li>
+
+                        <li class="nav-item ms-lg-1">
+                            <a class="btn btn-register" href="{{ url_for('auth.cerrar_sesion') }}">
+                                Cerrar sesión
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item ms-lg-2">
+                            <a class="btn btn-login" href="{{ url_for('auth.login') }}">
+                                Iniciar sesión
+                            </a>
+                        </li>
+                        <li class="nav-item ms-lg-2">
+                            <a class="btn btn-register" href="{{ url_for('auth.register') }}">
+                                Registrarse
+                            </a>
+                        </li>
+                    {% endif %}
+
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ═══════════════════════ NAV DRAWER MÓVIL ════════════════ -->
+    <div class="offcanvas offcanvas-end nav-drawer" tabindex="-1" id="navDrawer" aria-labelledby="navDrawerLabel">
+
+        <div class="offcanvas-header nav-drawer-header">
+            <div class="nav-drawer-brand" id="navDrawerLabel">
+                <img src="{{ url_for('static', filename='img/Logo.jpeg') }}" alt="Logo" class="nav-drawer-logo">
+                <span>Rosysel V.G.</span>
+            </div>
+
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
+        </div>
+
+        <div class="offcanvas-body nav-drawer-body">
+
+            <nav class="nav-drawer-nav">
+                <a class="nav-drawer-link" href="{{ url_for('home.inicio') }}">
+                    <span class="nav-drawer-icon">🏠</span> Inicio
+                </a>
+
+                <a class="nav-drawer-link" href="{{ url_for('product.lista_productos') }}">
+                    <span class="nav-drawer-icon">🛍️</span> Productos
+                </a>
+
+                <a class="nav-drawer-link" href="{{ url_for('favorite.ver_favoritos') }}">
+                    <span class="nav-drawer-icon">❤</span> Favoritos
+                </a>
+
+                <a class="nav-drawer-link" href="{{ url_for('cart.ver_carrito') }}">
+                    <span class="nav-drawer-icon">🛒</span> Carrito
+                    {% if cart_count > 0 %}
+                        <span class="nav-drawer-badge">{{ cart_count }}</span>
+                    {% endif %}
+                </a>
+
+                <a class="nav-drawer-link" href="{{ url_for('profile.perfil') }}">
+                    <span class="nav-drawer-icon">👤</span> Perfil
+                </a>
+            </nav>
+
+            {% if session.get('usuario_id') %}
+                {% if session.get('rol_nombre') in ['Administrador', 'Vendedor'] %}
+                    <div class="nav-drawer-section">
+                        <p class="nav-drawer-section-title">Paneles de gestión</p>
+
+                        {% if session.get('rol_nombre') == 'Administrador' %}
+                            <a class="nav-drawer-link" href="{{ url_for('admin.dashboard') }}">
+                                <span class="nav-drawer-icon">💻</span> Panel Admin
+                            </a>
+
+                            <a class="nav-drawer-link" href="{{ url_for('seller.dashboard') }}">
+                                <span class="nav-drawer-icon">📝</span> Panel Vendedor
+                            </a>
+                        {% elif session.get('rol_nombre') == 'Vendedor' %}
+                            <a class="nav-drawer-link" href="{{ url_for('seller.dashboard') }}">
+                                <span class="nav-drawer-icon">📝</span> Panel Vendedor
+                            </a>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                <div class="nav-drawer-user">
+                    <span class="nav-drawer-icon">👤</span>
+                    <strong>{{ session.get('nombres') }}</strong>
+                </div>
+
+                <a class="btn nav-drawer-logout" href="{{ url_for('auth.cerrar_sesion') }}">
+                    Cerrar sesión
+                </a>
+            {% else %}
+                <div class="nav-drawer-auth">
+                    <a class="btn btn-login w-100" href="{{ url_for('auth.login') }}">
+                        Iniciar sesión
+                    </a>
+                    <a class="btn btn-register w-100" href="{{ url_for('auth.register') }}">
+                        Registrarse
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- ═══════════════════════ ALERTAS ══════════════════════ -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="container mt-3">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- ═══════════════════════ CONTENIDO ════════════════════ -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- ═══════════════════════ FOOTER ═══════════════════════ -->
+    <footer class="footer-main">
+        <div class="container">
+            <div class="row g-4">
+
+                <div class="col-lg-4 col-md-6">
+                    <span class="footer-brand">Rosysel V.G.</span>
+                    <p class="footer-tagline">
+                        Tienda de productos asiáticos, snacks, bebidas, figuras y accesorios únicos.
+                        Una experiencia de compra bonita, moderna y confiable.
+                    </p>
+                </div>
+
+                <div class="col-lg-2 col-md-6 col-6">
+                    <p class="footer-heading">Tienda</p>
+                    <a href="{{ url_for('product.lista_productos') }}" class="footer-link">Productos</a>
+                    <a href="{{ url_for('favorite.ver_favoritos') }}" class="footer-link">Favoritos</a>
+                    <a href="{{ url_for('cart.ver_carrito') }}" class="footer-link">Carrito</a>
+                </div>
+
+                <div class="col-lg-2 col-md-6 col-6">
+                    <p class="footer-heading">Mi cuenta</p>
+                    <a href="{{ url_for('profile.perfil') }}" class="footer-link">Perfil</a>
+                    <a href="{{ url_for('profile.pedidos') }}" class="footer-link">Mis pedidos</a>
+                    <a href="{{ url_for('profile.telefonos') }}" class="footer-link">Teléfonos</a>
+                    <a href="{{ url_for('profile.direcciones') }}" class="footer-link">Direcciones</a>
+                </div>
+
+                <div class="col-lg-4 col-md-6">
+                    <p class="footer-heading">Pago seguro</p>
+                    <p class="footer-tagline">
+                        Aceptamos Yape, Plin y transferencia bancaria.<br>
+                        Tus datos están protegidos en todo momento.
+                    </p>
+                </div>
+
+            </div>
+
+            <hr class="footer-divider">
+
+            <p class="footer-copy text-center mb-0">
+                &copy; 2026 Rosysel V.G. — Todos los derechos reservados.
+            </p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/theme-switcher.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

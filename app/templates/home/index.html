@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+
+{% block title %}Inicio — Rosysel V.G.{% endblock %}
+
+{% block content %}
+
+<!-- ══════════════ HERO PRINCIPAL ══════════════ -->
+<section class="hero-section">
+
+    <!-- Anillo decorativo CSS puro -->
+    <div class="hero-deco-ring" aria-hidden="true"></div>
+
+    <div class="container">
+        <div class="row align-items-center g-5">
+
+            <!-- ── COLUMNA IZQUIERDA: TEXTO ── -->
+            <div class="col-lg-6">
+
+                <div class="hero-badge">
+                    &#10024; Tienda kawaii profesional
+                </div>
+
+                <h1 class="hero-title">
+                    Bienvenido a<br>
+                    <span>Rosysel V.G.</span>
+                </h1>
+
+                <p class="hero-text">
+                    Descubre productos asiáticos auténticos, snacks, bebidas,
+                    figuras y accesorios únicos. Una experiencia de compra
+                    bonita, moderna y confiable, pensada para ti.
+                </p>
+
+                <div class="hero-actions">
+                    <a href="{{ url_for('product.lista_productos') }}"
+                       class="btn btn-main btn-hero-main">
+                        &#128722; Ver productos
+                    </a>
+
+                    {% if session.get('usuario_id') %}
+                        <a href="{{ url_for('favorite.ver_favoritos') }}"
+                           class="btn btn-outline-main">
+                            &#10084;&#65039; Mis favoritos
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('auth.register') }}"
+                           class="btn btn-outline-main">
+                            Crear cuenta gratis
+                        </a>
+                    {% endif %}
+                </div>
+
+                <!-- Trust bar -->
+                <div class="hero-trust">
+                    <span class="hero-trust-item">&#128274; Pago seguro</span>
+                    <span class="hero-trust-sep">·</span>
+                    <span class="hero-trust-item">&#128196; Comprobante incluido</span>
+                    <span class="hero-trust-sep">·</span>
+                    <span class="hero-trust-item">&#128666; Delivery disponible</span>
+                </div>
+
+            </div>
+
+            <!-- ── COLUMNA DERECHA: FLOAT CARD ── -->
+            <div class="col-lg-6">
+                <div class="hero-float-card">
+
+                    <p class="hero-card-brand">Rosysel V.G.</p>
+                    <p class="hero-card-tagline">
+                        Tu tienda favorita de productos asiáticos y kawaii,
+                        con selección cuidada y experiencia de compra segura.
+                    </p>
+
+                    <div class="hero-stat-grid">
+                        <div class="hero-stat-item">
+                            <span class="hero-stat-icon">&#128230;</span>
+                            <p class="hero-stat-label">Delivery disponible</p>
+                        </div>
+                        <div class="hero-stat-item">
+                            <span class="hero-stat-icon">&#128274;</span>
+                            <p class="hero-stat-label">Pago 100% seguro</p>
+                        </div>
+                        <div class="hero-stat-item">
+                            <span class="hero-stat-icon">&#128196;</span>
+                            <p class="hero-stat-label">Boleta y Factura</p>
+                        </div>
+                        <div class="hero-stat-item">
+                            <span class="hero-stat-icon">&#11088;</span>
+                            <p class="hero-stat-label">Productos selectos</p>
+                        </div>
+                    </div>
+
+                    <a href="{{ url_for('product.lista_productos') }}"
+                       class="btn btn-main w-100">
+                        Explorar catálogo &#8594;
+                    </a>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════ BENEFITS STRIP ══════════════ -->
+<section class="benefits-section">
+    <div class="container">
+        <div class="row g-3 justify-content-center">
+
+            <div class="col-6 col-md-3">
+                <div class="benefit-card">
+                    <div class="benefit-icon">&#128274;</div>
+                    <p class="benefit-title">Pago Seguro</p>
+                    <p class="benefit-text">Yape, Plin y transferencia bancaria</p>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-3">
+                <div class="benefit-card">
+                    <div class="benefit-icon">&#128230;</div>
+                    <p class="benefit-title">Delivery</p>
+                    <p class="benefit-text">Envío a diferentes zonas y recojo en tienda</p>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-3">
+                <div class="benefit-card">
+                    <div class="benefit-icon">&#11088;</div>
+                    <p class="benefit-title">Productos Selectos</p>
+                    <p class="benefit-text">Snacks, figuras y accesorios kawaii únicos</p>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-3">
+                <div class="benefit-card">
+                    <div class="benefit-icon">&#128196;</div>
+                    <p class="benefit-title">Comprobante</p>
+                    <p class="benefit-text">Boleta y factura electrónica automática</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}

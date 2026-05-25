@@ -1,0 +1,146 @@
+{% extends 'payment/payment_layout.html' %}
+
+{% block title %}Tipo de comprobante{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="receipt-page">
+
+        <div class="receipt-card" style="max-width:560px;">
+
+            <div class="receipt-icon" style="background:var(--brand-gradient);">&#128196;</div>
+
+            <p class="receipt-title">Selecciona tu comprobante</p>
+            <p style="font-size:0.9rem;color:var(--text-soft);margin-bottom:28px;">
+                Elige el tipo de comprobante que necesitas para este pedido.
+            </p>
+
+            <form method="POST" action="{{ url_for('receipt.procesar') }}" style="text-align:left;">
+                <input type="hidden" name="venta_id" value="{{ venta_id }}">
+
+                <!-- TIPO COMPROBANTE -->
+                <div class="mb-4">
+                    <label class="form-label" style="font-weight:600;color:var(--text);font-size:0.9rem;">
+                        Tipo de comprobante
+                    </label>
+
+                    <div class="d-flex gap-3 flex-wrap">
+
+                        <label class="receipt-type-card flex-fill" style="cursor:pointer;">
+                            <input
+                                type="radio"
+                                name="tipo_comprobante"
+                                id="tipo-boleta"
+                                value="1"
+                                class="d-none"
+                                {% if tipo_comprobante_seleccionado == "1" %}checked{% endif %}
+                            >
+                            <div class="receipt-type-option" id="opt-boleta">
+                                <span style="font-size:1.5rem;">&#128196;</span>
+                                <span class="receipt-type-label">Boleta electrónica</span>
+                                <span class="receipt-type-sub">Para personas naturales</span>
+                            </div>
+                        </label>
+
+                        <label class="receipt-type-card flex-fill" style="cursor:pointer;">
+                            <input
+                                type="radio"
+                                name="tipo_comprobante"
+                                id="tipo-factura"
+                                value="2"
+                                class="d-none"
+                                {% if tipo_comprobante_seleccionado == "2" %}checked{% endif %}
+                            >
+                            <div class="receipt-type-option" id="opt-factura">
+                                <span style="font-size:1.5rem;">&#128197;</span>
+                                <span class="receipt-type-label">Factura electrónica</span>
+                                <span class="receipt-type-sub">Para empresas con RUC</span>
+                            </div>
+                        </label>
+
+                    </div>
+                </div>
+
+                <!-- DNI -->
+                <div id="bloque-dni" style="display:none;" class="mb-3">
+                    <label class="form-label" style="font-size:0.88rem;color:var(--text-soft);">DNI del titular</label>
+                    <input
+                        type="text"
+                        id="dni"
+                        name="dni"
+                        class="form-control"
+                        maxlength="8"
+                        pattern="[0-9]{8}"
+                        inputmode="numeric"
+                        placeholder="8 dígitos"
+                    >
+                    <small id="dni-msg" class="form-text" style="color:var(--text-soft);"></small>
+                </div>
+
+                <!-- RUC -->
+                <div id="bloque-ruc" style="display:none;">
+                    <div class="mb-3">
+                        <label class="form-label" style="font-size:0.88rem;color:var(--text-soft);">RUC</label>
+                        <input
+                            type="text"
+                            id="ruc"
+                            name="ruc"
+                            class="form-control"
+                            maxlength="11"
+                            pattern="[0-9]{11}"
+                            inputmode="numeric"
+                            value="{{ ruc if ruc else '' }}"
+                            placeholder="11 dígitos"
+                        >
+                        <small id="ruc-msg" class="form-text" style="color:var(--text-soft);"></small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" style="font-size:0.88rem;color:var(--text-soft);">Razón social</label>
+                        <input
+                            type="text"
+                            id="razon_social"
+                            name="razon_social"
+                            class="form-control"
+                            value="{{ razon_social if razon_social else '' }}"
+                            placeholder="Nombre de la empresa"
+                        >
+                    </div>
+                </div>
+
+                <button class="btn btn-main w-100 mt-2">
+                    Generar comprobante &#8594;
+                </button>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+const tipoBoleta  = document.getElementById("tipo-boleta");
+const tipoFactura = document.getElementById("tipo-factura");
+const bloqueDni   = document.getElementById("bloque-dni");
+const bloqueRuc   = document.getElementById("bloque-ruc");
+const optBoleta   = document.getElementById("opt-boleta");
+const optFactura  = document.getElementById("opt-factura");
+
+function actualizarVista() {
+    bloqueDni.style.display  = "none";
+    bloqueRuc.style.display  = "none";
+    optBoleta.classList.remove("receipt-type-active");
+    optFactura.classList.remove("receipt-type-active");
+
+    if (tipoBoleta.checked) {
+        bloqueDni.style.display = "block";
+        optBoleta.classList.add("receipt-type-active");
+    } else if (tipoFactura.checked) {
+        bloqueRuc.style.display = "block";
+        optFactura.classList.add("receipt-type-active");
+    }
+}
+
+tipoBoleta.addEventListener("change", actualizarVista);
+tipoFactura.addEventListener("change", actualizarVista);
+window.addEventListener("load", actualizarVista);
+</script>
+{% endblock %}

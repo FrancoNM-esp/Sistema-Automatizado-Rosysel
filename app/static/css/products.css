@@ -1,0 +1,47 @@
+/* =====================================================
+   ROSYSEL V.G. — PRODUCTS CSS
+   Complemento a style.css para páginas de productos.
+   Usa variables de style.css (cargado en base.html).
+   ===================================================== */
+
+/* Ajuste de imagen en el listado */
+.product-image-wrapper img {
+    height: 230px;
+    object-fit: cover;
+}
+
+/* Badge de descuento (esquina superior izquierda) */
+.product-discount-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: var(--brand-gradient);
+    color: var(--text-white);
+    font-weight: 700;
+    font-size: 0.75rem;
+    padding: 5px 10px;
+    border-radius: var(--r-pill);
+    box-shadow: var(--shadow-sm);
+    z-index: 3;
+}
+
+/* Página de detalle: info secundaria */
+.detail-stock-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: var(--r-pill);
+}
+
+.detail-stock-ok {
+    background: #d1e7dd;
+    color: #0a5c36;
+}
+
+.detail-stock-out {
+    background: #fde8eb;
+    color: #a71d2a;
+}

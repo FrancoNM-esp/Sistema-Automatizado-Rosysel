@@ -1,0 +1,272 @@
+{% extends 'admin/layout.html' %}
+
+{% block title %}Dashboard Admin{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="admin-card admin-card-pink">
+            <p class="admin-card-label">Usuarios</p>
+            <h3>{{ data.totalUsuarios }}</h3>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="admin-card admin-card-rose">
+            <p class="admin-card-label">Productos</p>
+            <h3>{{ data.totalProductos }}</h3>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="admin-card admin-card-purple">
+            <p class="admin-card-label">Ventas</p>
+            <h3>{{ data.totalVentas }}</h3>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="admin-card admin-card-soft">
+            <p class="admin-card-label">Ingresos</p>
+            <h3>S/. {{ data.totalIngresos }}</h3>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="admin-panel">
+            <h5 class="admin-panel-title">Ingresos por mes</h5>
+            <canvas id="chartIngresos"></canvas>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="admin-panel">
+            <h5 class="admin-panel-title">Productos por categoría</h5>
+            <canvas id="chartCategorias"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-12">
+        <div class="admin-panel">
+            <h5 class="admin-panel-title">Ventas recientes</h5>
+
+            {% if ventas_recientes %}
+                <div class="table-responsive">
+                    <table class="table admin-table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Venta</th>
+                                <th>Cliente</th>
+                                <th>Total</th>
+                                <th>Fecha</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for venta in ventas_recientes %}
+                                <tr>
+                                    <td>#{{ venta.venID }}</td>
+                                    <td>{{ venta.usuNombres }} {{ venta.usuApellidoPaterno }}</td>
+                                    <td>S/. {{ venta.venTotal }}</td>
+                                    <td>{{ venta.venFechaRegistro }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-info rounded-4 mb-0">
+                    No hay ventas registradas por ahora.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    'use strict';
+
+    /* ── Datos desde Jinja ──────────────────────────────── */
+    var labelsMeses     = JSON.parse('{{ labels_meses     | tojson | safe }}');
+    var dataIngresos    = JSON.parse('{{ data_ingresos    | tojson | safe }}');
+    var labelsCategorias = JSON.parse('{{ labels_categorias | tojson | safe }}');
+    var dataCategorias  = JSON.parse('{{ data_categorias  | tojson | safe }}');
+
+    /* ── Leer paleta activa desde variables CSS ─────────── */
+    function getPalette() {
+        var s = getComputedStyle(document.documentElement);
+        var get = function (v) { return s.getPropertyValue(v).trim(); };
+        return {
+            brand:    get('--brand')      || '#d4145a',
+            mid:      get('--brand-mid')  || '#aa2673',
+            deep:     get('--brand-deep') || '#7d1b5e',
+            soft:     get('--bg-soft')    || '#f5e8f0',
+            xsoft:    get('--bg-xsoft')   || '#fdf5f9',
+            border:   get('--border-xs')  || '#f0e4ec',
+            textSoft: get('--text-soft')  || '#7b6f79',
+            text:     get('--text')       || '#2e2640',
+        };
+    }
+
+    /* Construye array de colores ciclando la paleta del tema */
+    function buildColors(count, p) {
+        var base = [p.brand, p.mid, p.deep, p.soft, p.xsoft,
+                    p.brand + 'cc', p.mid + 'cc', p.deep + 'cc'];
+        var out = [];
+        for (var i = 0; i < count; i++) {
+            out.push(base[i % base.length]);
+        }
+        return out;
+    }
+
+    /* Construye array de colores para barras con opacidad decreciente */
+    function buildBarColors(count, p) {
+        /* Alternamos brand→mid→deep con distintas opacidades */
+        var pools = [p.brand, p.mid, p.deep];
+        var out = [];
+        for (var i = 0; i < count; i++) {
+            out.push(pools[i % pools.length]);
+        }
+        return out;
+    }
+
+    var p = getPalette();
+
+    /* ── Opciones de tooltip compartidas ────────────────── */
+    var tooltipDefaults = {
+        backgroundColor: 'rgba(255,255,255,0.96)',
+        titleColor: p.text,
+        bodyColor: p.textSoft,
+        borderColor: p.border,
+        borderWidth: 1,
+        padding: 10,
+        cornerRadius: 10,
+        titleFont: { weight: '700', size: 13 },
+        bodyFont:  { size: 12 },
+        callbacks: {
+            label: function (ctx) {
+                var val = ctx.parsed.y !== undefined ? ctx.parsed.y : ctx.parsed;
+                if (ctx.chart.config.type === 'bar') {
+                    return '  S/. ' + Number(val).toFixed(2);
+                }
+                return '  ' + val + ' productos';
+            }
+        }
+    };
+
+    /* ── GRÁFICO DE BARRAS — Ingresos por mes ───────────── */
+    var ctxBar = document.getElementById('chartIngresos');
+    if (ctxBar) {
+        if (labelsMeses.length === 0) {
+            labelsMeses  = ['Sin datos'];
+            dataIngresos = [0];
+        }
+        new Chart(ctxBar, {
+            type: 'bar',
+            data: {
+                labels: labelsMeses,
+                datasets: [{
+                    label: 'Ingresos (S/.)',
+                    data: dataIngresos,
+                    backgroundColor: buildBarColors(dataIngresos.length, p),
+                    borderRadius: 8,
+                    borderSkipped: false,
+                    borderWidth: 0,
+                    maxBarThickness: 52,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: tooltipDefaults
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: {
+                            color: p.textSoft,
+                            font: { size: 12, weight: '600' }
+                        },
+                        border: { display: false }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: p.border,
+                            lineWidth: 1
+                        },
+                        ticks: {
+                            color: p.textSoft,
+                            font: { size: 11 },
+                            callback: function (v) { return 'S/. ' + v; }
+                        },
+                        border: { display: false, dash: [4, 4] }
+                    }
+                }
+            }
+        });
+    }
+
+    /* ── GRÁFICO DOUGHNUT — Productos por categoría ─────── */
+    var ctxDoughnut = document.getElementById('chartCategorias');
+    if (ctxDoughnut) {
+        if (labelsCategorias.length === 0) {
+            labelsCategorias = ['Sin datos'];
+            dataCategorias   = [1];
+        }
+        new Chart(ctxDoughnut, {
+            type: 'doughnut',
+            data: {
+                labels: labelsCategorias,
+                datasets: [{
+                    data: dataCategorias,
+                    backgroundColor: buildColors(dataCategorias.length, p),
+                    borderWidth: 0,
+                    hoverOffset: 6,
+                }]
+            },
+            options: {
+                responsive: true,
+                cutout: '64%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: p.text,
+                            font: { size: 12, weight: '600' },
+                            padding: 14,
+                            usePointStyle: true,
+                            pointStyleWidth: 10,
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(255,255,255,0.96)',
+                        titleColor: p.text,
+                        bodyColor: p.textSoft,
+                        borderColor: p.border,
+                        borderWidth: 1,
+                        padding: 10,
+                        cornerRadius: 10,
+                        callbacks: {
+                            label: function (ctx) {
+                                return '  ' + ctx.label + ': ' + ctx.parsed + ' productos';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+})();
+</script>
+{% endblock %}

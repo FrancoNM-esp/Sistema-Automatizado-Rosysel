@@ -1,0 +1,63 @@
+{% extends 'admin/layout.html' %}
+
+{% block title %}Ventas Admin{% endblock %}
+{% block page_title %}Ventas{% endblock %}
+
+{% block content %}
+<div class="admin-panel">
+    <h5 class="admin-panel-title">Lista de ventas</h5>
+
+    <div class="table-responsive">
+        <table class="table admin-table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>ID Venta</th>
+                    <th>Cliente</th>
+                    <th>Subtotal</th>
+                    <th>Delivery</th>
+                    <th>Total</th>
+                    <th>Tipo entrega</th>
+                    <th>Estado</th>
+                    <th>Fecha</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for venta in ventas %}
+                    <tr>
+                        <td>#{{ venta.venID }}</td>
+                        <td>{{ venta.usuNombres }} {{ venta.usuApellidoPaterno }}</td>
+                        <td>S/. {{ venta.venSubtotal }}</td>
+                        <td>S/. {{ venta.venCostoDelivery }}</td>
+                        <td>S/. {{ venta.venTotal }}</td>
+                        <td>{{ venta.tipoEntrega }}</td>
+                        <td>
+                            {% if venta.estadoVenta == 'Pendiente' %}
+                                <span class="admin-badge badge-pendiente">{{ venta.estadoVenta }}</span>
+                            {% elif venta.estadoVenta == 'Pagada' %}
+                                <span class="admin-badge badge-pagado">{{ venta.estadoVenta }}</span>
+                            {% elif venta.estadoVenta == 'Anulada' %}
+                                <span class="admin-badge badge-cancelado">{{ venta.estadoVenta }}</span>
+                            {% else %}
+                                <span class="admin-badge badge-default">{{ venta.estadoVenta }}</span>
+                            {% endif %}
+                        </td>                       
+                        <td>{{ venta.venFechaRegistro }}</td>
+                        <td>
+                            <a href="{{ url_for('admin.detalle_venta', venta_id=venta.venID) }}" class="btn btn-sm btn-outline-main">
+                                Ver detalle
+                            </a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="9" class="text-center text-muted py-4">
+                            No hay ventas registradas por ahora.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

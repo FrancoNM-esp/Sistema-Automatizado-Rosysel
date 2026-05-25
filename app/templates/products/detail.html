@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ producto.proNombre }}{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4 align-items-start">
+
+            <div class="col-lg-6">
+                <div class="detail-image-box shadow-sm">
+                    {% if producto.imagen %}
+                        {% if producto.imagen.startswith('http') %}
+                            <img
+                                src="{{ producto.imagen }}"
+                                alt="{{ producto.proNombre }}"
+                                class="img-fluid rounded-4 detail-product-image"
+                            >
+                        {% else %}
+                            <img
+                                src="{{ url_for('static', filename=producto.imagen) }}"
+                                alt="{{ producto.proNombre }}"
+                                class="img-fluid rounded-4 detail-product-image"
+                            >
+                        {% endif %}
+                    {% else %}
+                        <img
+                            src="https://via.placeholder.com/500x500"
+                            alt="{{ producto.proNombre }}"
+                            class="img-fluid rounded-4 detail-product-image"
+                        >
+                    {% endif %}
+                </div>
+
+                {% if imagenes|length > 1 %}
+                    <div class="row g-2 mt-3">
+                        {% for imagen in imagenes %}
+                            <div class="col-3">
+                                <div class="detail-thumb-box">
+                                    <img
+                                        src="{{ imagen.imgRuta }}"
+                                        alt="Imagen {{ loop.index }}"
+                                        class="img-fluid detail-thumb"
+                                    >
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="col-lg-6">
+                <div class="detail-info-card shadow-sm">
+
+                    <p class="text-muted mb-2">{{ producto.catNombre }}</p>
+
+                    <h1 class="detail-title">{{ producto.proNombre }}</h1>
+
+                    {% if producto.precioDescuento %}
+                        <div class="mb-3">
+                            <span class="text-decoration-line-through text-muted me-2 fs-4">
+                                S/. {{ producto.proPrecioVenta }}
+                            </span>
+
+                            <span class="fw-bold text-danger fs-1">
+                                S/. {{ producto.precioDescuento }}
+                            </span>
+
+                            <span class="badge bg-danger ms-2">
+                                -{{ producto.promPorcentaje }}%
+                            </span>
+                        </div>
+
+                        <p class="text-success fw-bold mt-2">
+                            Ahorras S/. {{ "%.2f"|format(producto.proPrecioVenta - producto.precioDescuento) }}
+                        </p>
+
+                        <small class="text-danger fw-bold d-block mb-3">
+                            🔥 Oferta por tiempo limitado
+                        </small>
+                    {% else %}
+                        <h3 class="detail-price mb-4">
+                            S/. {{ producto.proPrecioVenta }}
+                        </h3>
+                    {% endif %}
+
+                    {% if producto.stockDisponible > 0 %}
+                        <p class="fw-semibold text-success mb-3">
+                            Stock disponible: {{ producto.stockDisponible }} unidades
+                        </p>
+                    {% else %}
+                        <p class="fw-semibold text-danger mb-3">
+                            Sin stock disponible
+                        </p>
+                    {% endif %}
+
+                    <p class="detail-description">
+                        {{ producto.proDescripcion if producto.proDescripcion else 'Este producto no tiene descripción por ahora.' }}
+                    </p>
+
+                    <div class="mt-4">
+                        {% if producto.stockDisponible > 0 %}
+                            <form action="{{ url_for('cart.agregar_producto', producto_id=producto.proID) }}" method="POST" class="d-inline">
+                                <button type="submit" class="btn btn-main me-2">
+                                    Agregar al carrito
+                                </button>
+                            </form>
+                        {% else %}
+                            <button type="button" class="btn btn-secondary me-2" disabled>
+                                Sin stock
+                            </button>
+                        {% endif %}
+
+                        <form action="{{ url_for('favorite.agregar_producto', producto_id=producto.proID) }}" method="POST" class="d-inline">
+                            <button type="submit" class="btn btn-outline-main">
+                                Agregar a favoritos
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="mt-4">
+                        <a href="{{ url_for('product.lista_productos') }}" class="text-decoration-none">
+                            ← Volver a productos
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+{% endblock %}

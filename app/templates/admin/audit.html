@@ -1,0 +1,125 @@
+{% extends 'admin/layout.html' %}
+
+{% block title %}Auditoría del Sistema{% endblock %}
+{% block page_title %}Auditoría del Sistema{% endblock %}
+
+{% block content %}
+<div class="admin-panel">
+    <h5 class="admin-panel-title">Historial de acciones del sistema</h5>
+
+    <!-- Filtros -->
+    <form method="GET" action="{{ url_for('admin.auditoria') }}" class="row g-2 mb-4">
+        <div class="col-12 col-md-3">
+            <input
+                type="text"
+                name="usuario"
+                class="form-control"
+                placeholder="Buscar por usuario..."
+                value="{{ filtro_usuario }}"
+            >
+        </div>
+        <div class="col-12 col-md-3">
+            <input
+                type="text"
+                name="modulo"
+                class="form-control"
+                placeholder="Buscar por módulo..."
+                value="{{ filtro_modulo }}"
+            >
+        </div>
+        <div class="col-12 col-md-2">
+            <input
+                type="text"
+                name="accion"
+                class="form-control"
+                placeholder="Buscar por acción..."
+                value="{{ filtro_accion }}"
+            >
+        </div>
+        <div class="col-12 col-md-2">
+            <input
+                type="text"
+                name="ip"
+                class="form-control"
+                placeholder="Buscar por IP..."
+                value="{{ filtro_ip }}"
+            >
+        </div>
+        <div class="col-12 col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-main flex-grow-1">Filtrar</button>
+            <a href="{{ url_for('admin.auditoria') }}" class="btn btn-outline-main">Limpiar</a>
+        </div>
+    </form>
+
+    <!-- Totalizador -->
+    <p class="text-muted small mb-3">
+        Mostrando <strong>{{ auditorias | length }}</strong> registro(s)
+        {% if filtro_usuario or filtro_modulo or filtro_accion or filtro_ip %}
+            con filtros aplicados
+        {% endif %}
+        (máximo 500 resultados).
+    </p>
+
+    <div class="table-responsive">
+        <table class="table admin-table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Fecha</th>
+                    <th>Usuario</th>
+                    <th>Rol</th>
+                    <th>Módulo</th>
+                    <th>Acción</th>
+                    <th>Descripción</th>
+                    <th>IP</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for reg in auditorias %}
+                    <tr>
+                        <td>{{ reg.audID }}</td>
+                        <td class="text-nowrap">{{ reg.audFecha }}</td>
+                        <td>{{ reg.audUsuario or '—' }}</td>
+                        <td>
+                            {% if reg.audRol == 'Administrador' %}
+                                <span class="admin-badge" style="background:#4f46e5;color:#fff;">{{ reg.audRol }}</span>
+                            {% elif reg.audRol == 'Vendedor' %}
+                                <span class="admin-badge" style="background:#0891b2;color:#fff;">{{ reg.audRol }}</span>
+                            {% elif reg.audRol %}
+                                <span class="admin-badge badge-activo">{{ reg.audRol }}</span>
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="admin-badge badge-activo">{{ reg.audModulo }}</span>
+                        </td>
+                        <td>
+                            {% if 'FALLIDO' in reg.audAccion or 'BLOQUEADA' in reg.audAccion %}
+                                <span class="admin-badge badge-inactivo">{{ reg.audAccion }}</span>
+                            {% else %}
+                                <code class="text-muted" style="font-size:.78rem;">{{ reg.audAccion }}</code>
+                            {% endif %}
+                        </td>
+                        <td style="max-width:260px;white-space:normal;">{{ reg.audDescripcion or '—' }}</td>
+                        <td class="text-nowrap">
+                            <code style="font-size:.78rem;">{{ reg.audIP or '—' }}</code>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">
+                            No hay registros de auditoría
+                            {% if filtro_usuario or filtro_modulo or filtro_accion or filtro_ip %}
+                                para los filtros aplicados.
+                            {% else %}
+                                aún.
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

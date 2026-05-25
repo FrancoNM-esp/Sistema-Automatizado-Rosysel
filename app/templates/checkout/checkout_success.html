@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}Compra Exitosa{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="card shadow-sm border-0 rounded-4 p-5 text-center">
+            <h1 class="mb-3">¡Compra realizada con éxito!</h1>
+            <p class="mb-2">
+                Tu venta fue registrada correctamente.
+            </p>
+            <p class="mb-4">
+                Código de venta: <strong>#{{ venta_id }}</strong>
+            </p>
+
+            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                <a href="{{ url_for('home.inicio') }}" class="btn btn-main">
+                    Ir al inicio
+                </a>
+                <a href="{{ url_for('product.lista_productos') }}" class="btn btn-outline-main">
+                    Seguir comprando
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

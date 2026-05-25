@@ -1,0 +1,277 @@
+{% extends 'admin/layout.html' %}
+
+{% block title %}Apariencia{% endblock %}
+{% block page_title %}&#127912; Apariencia{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+
+    <!-- ══ COLUMNA IZQUIERDA: SELECTOR DE TEMA ══ -->
+    <div class="col-lg-5">
+
+        <!-- SELECTOR -->
+        <div class="admin-panel mb-4">
+            <h5 class="admin-panel-title">&#127912; Tema visual</h5>
+            <p class="appearance-section-title">Elige un tema para personalizar el sistema</p>
+
+            <div class="theme-card-grid">
+
+                <!-- Rosysel Pink -->
+                <div class="theme-card" data-choose-theme="rosysel">
+                    <span class="theme-card-swatch"
+                          style="background: linear-gradient(135deg, #d4145a 0%, #aa2673 50%, #7d1b5e 100%);"></span>
+                    <div class="theme-card-body">
+                        <span class="theme-card-name">Rosysel Pink</span>
+                        <span class="theme-card-check" id="theme-check-rosysel">&#10003;</span>
+                    </div>
+                </div>
+
+                <!-- Cherry Red -->
+                <div class="theme-card" data-choose-theme="cherry">
+                    <span class="theme-card-swatch"
+                          style="background: linear-gradient(135deg, #c62828 0%, #a01212 50%, #7f0000 100%);"></span>
+                    <div class="theme-card-body">
+                        <span class="theme-card-name">Cherry Red</span>
+                        <span class="theme-card-check" id="theme-check-cherry">&#10003;</span>
+                    </div>
+                </div>
+
+                <!-- Lavender Kawaii -->
+                <div class="theme-card" data-choose-theme="lavender">
+                    <span class="theme-card-swatch"
+                          style="background: linear-gradient(135deg, #7c3aed 0%, #6028c4 50%, #4c1d95 100%);"></span>
+                    <div class="theme-card-body">
+                        <span class="theme-card-name">Lavender</span>
+                        <span class="theme-card-check" id="theme-check-lavender">&#10003;</span>
+                    </div>
+                </div>
+
+                <!-- Sakura Soft -->
+                <div class="theme-card" data-choose-theme="sakura">
+                    <span class="theme-card-swatch"
+                          style="background: linear-gradient(135deg, #e91e8c 0%, #c4177a 50%, #880e4f 100%);"></span>
+                    <div class="theme-card-body">
+                        <span class="theme-card-name">Sakura Soft</span>
+                        <span class="theme-card-check" id="theme-check-sakura">&#10003;</span>
+                    </div>
+                </div>
+
+                <!-- Choco Cream -->
+                <div class="theme-card" data-choose-theme="choco">
+                    <span class="theme-card-swatch"
+                          style="background: linear-gradient(135deg, #795548 0%, #5d4037 50%, #3e2723 100%);"></span>
+                    <div class="theme-card-body">
+                        <span class="theme-card-name">Choco Cream</span>
+                        <span class="theme-card-check" id="theme-check-choco">&#10003;</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Nota sobre localStorage -->
+            <div style="background:var(--bg-soft);border-radius:var(--r-md);padding:14px 16px;border:1px solid var(--border-xs);">
+                <p style="font-size:0.82rem;font-weight:700;color:var(--brand-deep);margin-bottom:4px;">
+                    &#128274; ¿Cómo funciona la personalización?
+                </p>
+                <p style="font-size:0.8rem;color:var(--text-soft);margin:0;line-height:1.5;">
+                    La personalización visual se guarda en este navegador mediante
+                    <strong>localStorage</strong>. El tema elegido se aplica
+                    automáticamente a toda la interfaz: tienda pública, perfil,
+                    carrito, checkout y panel administrador.
+                </p>
+                <p style="font-size:0.78rem;color:var(--text-soft);margin-top:8px;margin-bottom:0;opacity:0.75;">
+                    Para una configuración global persistente en base de datos
+                    se puede ampliar en una versión futura.
+                </p>
+            </div>
+        </div>
+
+        <!-- COBERTURA DEL TEMA -->
+        <div class="admin-panel">
+            <h5 class="admin-panel-title">&#9989; Secciones afectadas</h5>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+                {% set secciones = [
+                    ('&#127968;', 'Página de inicio'),
+                    ('&#128222;', 'Navbar y Footer'),
+                    ('&#128230;', 'Catálogo de productos'),
+                    ('&#128722;', 'Carrito de compras'),
+                    ('&#128203;', 'Checkout y pago'),
+                    ('&#128196;', 'Comprobantes (boleta/factura)'),
+                    ('&#128100;', 'Perfil del usuario'),
+                    ('&#128222;', 'Teléfonos y direcciones'),
+                    ('&#128230;', 'Mis pedidos'),
+                    ('&#128717;', 'Panel vendedor'),
+                    ('&#9878;&#65039;', 'Panel administrador'),
+                    ('&#128196;', 'Módulo de auditoría'),
+                    ('&#127881;', 'Módulo de promociones')
+                ] %}
+                {% for icon, nombre in secciones %}
+                    <div style="display:flex;align-items:center;gap:10px;padding:7px 10px;background:var(--bg-page);border-radius:var(--r-md);border:1px solid var(--border-xs);">
+                        <span style="font-size:0.95rem;width:20px;text-align:center;">{{ icon }}</span>
+                        <span style="font-size:0.85rem;font-weight:600;color:var(--text);">{{ nombre }}</span>
+                        <span style="margin-left:auto;font-size:0.7rem;background:#d1e7dd;color:#0a5c36;padding:2px 8px;border-radius:999px;font-weight:700;">Activo</span>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ══ COLUMNA DERECHA: VISTA PREVIA LIVE ══ -->
+    <div class="col-lg-7">
+
+        <div class="admin-panel">
+            <h5 class="admin-panel-title">&#128065; Vista previa del tema activo</h5>
+            <p class="appearance-section-title">Los elementos cambian en tiempo real al elegir un tema</p>
+
+            <!-- Colores base -->
+            <p class="appearance-section-title" style="margin-bottom:10px;">Paleta de colores</p>
+            <div class="preview-row mb-4">
+                <div style="text-align:center;">
+                    <div class="preview-swatch" style="background:var(--brand);"></div>
+                    <span style="font-size:0.7rem;color:var(--text-soft);display:block;margin-top:4px;">Brand</span>
+                </div>
+                <div style="text-align:center;">
+                    <div class="preview-swatch" style="background:var(--brand-mid);"></div>
+                    <span style="font-size:0.7rem;color:var(--text-soft);display:block;margin-top:4px;">Mid</span>
+                </div>
+                <div style="text-align:center;">
+                    <div class="preview-swatch" style="background:var(--brand-deep);"></div>
+                    <span style="font-size:0.7rem;color:var(--text-soft);display:block;margin-top:4px;">Deep</span>
+                </div>
+                <div style="text-align:center;">
+                    <div class="preview-swatch" style="background:var(--bg-soft);border:1px solid var(--border);"></div>
+                    <span style="font-size:0.7rem;color:var(--text-soft);display:block;margin-top:4px;">Soft</span>
+                </div>
+                <div style="text-align:center;">
+                    <div class="preview-swatch" style="background:var(--bg-page);border:1px solid var(--border);"></div>
+                    <span style="font-size:0.7rem;color:var(--text-soft);display:block;margin-top:4px;">Page</span>
+                </div>
+                <div style="text-align:center;">
+                    <div class="preview-swatch" style="background:var(--brand-gradient);"></div>
+                    <span style="font-size:0.7rem;color:var(--text-soft);display:block;margin-top:4px;">Gradient</span>
+                </div>
+            </div>
+
+            <hr style="border-color:var(--border-xs);margin:20px 0;">
+
+            <!-- Botones -->
+            <p class="appearance-section-title" style="margin-bottom:10px;">Botones</p>
+            <div class="preview-row mb-4">
+                <button class="btn btn-main btn-sm">Primario</button>
+                <button class="btn btn-outline-main btn-sm">Outline</button>
+                <span class="admin-badge badge-activo">Activo</span>
+                <span class="admin-badge badge-inactivo">Inactivo</span>
+                <span class="admin-badge badge-pendiente">Pendiente</span>
+                <span class="admin-badge badge-vencida">Vencida</span>
+            </div>
+
+            <hr style="border-color:var(--border-xs);margin:20px 0;">
+
+            <!-- Tabla mini -->
+            <p class="appearance-section-title" style="margin-bottom:10px;">Tabla de muestra</p>
+            <div class="table-responsive mb-4">
+                <table class="preview-table-mini admin-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Producto</th>
+                            <th>Estado</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>001</td>
+                            <td>Pocky Chocolate</td>
+                            <td><span class="admin-badge badge-activo">Activo</span></td>
+                            <td style="font-weight:700;color:var(--brand);">S/. 12.00</td>
+                        </tr>
+                        <tr>
+                            <td>002</td>
+                            <td>Ramune Limon</td>
+                            <td><span class="admin-badge badge-pendiente">Pendiente</span></td>
+                            <td style="font-weight:700;color:var(--brand);">S/. 8.50</td>
+                        </tr>
+                        <tr>
+                            <td>003</td>
+                            <td>Kit Kat Matcha</td>
+                            <td><span class="admin-badge badge-inactivo">Inactivo</span></td>
+                            <td style="font-weight:700;color:var(--brand);">S/. 15.00</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <hr style="border-color:var(--border-xs);margin:20px 0;">
+
+            <!-- Formulario mini -->
+            <p class="appearance-section-title" style="margin-bottom:10px;">Formulario de muestra</p>
+            <div class="appearance-preview">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="admin-panel .form-label" style="font-size:0.85rem;font-weight:600;color:var(--text);display:block;margin-bottom:6px;">Nombre del producto</label>
+                        <input class="preview-input" type="text" placeholder="Ej: Pocky Chocolate" readonly>
+                    </div>
+                    <div class="col-md-6">
+                        <label style="font-size:0.85rem;font-weight:600;color:var(--text);display:block;margin-bottom:6px;">Descuento</label>
+                        <input class="preview-input" type="text" placeholder="Ej: 20%" readonly>
+                    </div>
+                    <div class="col-12">
+                        <button class="btn btn-main w-100">
+                            &#128190; Guardar cambios
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <hr style="border-color:var(--border-xs);margin:20px 0;">
+
+            <!-- Stat cards mini -->
+            <p class="appearance-section-title" style="margin-bottom:10px;">Cards de métricas</p>
+            <div class="row g-3">
+                <div class="col-6">
+                    <div class="admin-card admin-card-pink" style="min-height:80px;padding:16px 18px;">
+                        <p class="admin-card-label" style="margin-bottom:6px;">Usuarios</p>
+                        <h3 style="font-size:1.6rem;">128</h3>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="admin-card admin-card-purple" style="min-height:80px;padding:16px 18px;">
+                        <p class="admin-card-label" style="margin-bottom:6px;">Ventas</p>
+                        <h3 style="font-size:1.6rem;">47</h3>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+/* Marcar la card activa según tema actual y actualizar al cambiar */
+(function () {
+    function markActiveCard(theme) {
+        document.querySelectorAll('.theme-card').forEach(function (card) {
+            var t = card.getAttribute('data-choose-theme');
+            card.classList.toggle('theme-card-active', t === theme);
+        });
+    }
+
+    /* Leer tema actual de localStorage */
+    var current = 'rosysel';
+    try { current = localStorage.getItem('rosysel_theme') || 'rosysel'; } catch(e) {}
+    markActiveCard(current);
+
+    /* Al hacer clic en una card, aplicar y marcar */
+    document.querySelectorAll('.theme-card').forEach(function (card) {
+        card.addEventListener('click', function () {
+            var t = this.getAttribute('data-choose-theme');
+            markActiveCard(t);
+            /* El cambio real lo hace theme-switcher.js vía data-choose-theme */
+        });
+    });
+})();
+</script>
+{% endblock %}

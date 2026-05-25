@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block title %}Tipo de comprobante{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="card shadow-sm border-0 rounded-4 p-4">
+            <h2 class="fw-bold mb-4">Comprobante de pago</h2>
+
+            <div class="mb-3">
+                <label class="form-label">Tipo de comprobante</label>
+                <select id="tipo-comprobante" name="tipo_comprobante" class="form-select">
+                    <option value="">Seleccione</option>
+                    <option value="boleta">Boleta</option>
+                    <option value="factura">Factura</option>
+                </select>
+            </div>
+
+            <div id="bloque-dni" style="display:none;">
+                <label class="form-label">DNI</label>
+                <div class="d-flex gap-2">
+                    <input type="text" id="checkout-dni" name="checkout_dni" class="form-control" maxlength="8" placeholder="Ingrese DNI">
+                    <button type="button" class="btn btn-outline-main" id="btn-consultar-checkout-dni">
+                        Consultar
+                    </button>
+                </div>
+                <small id="checkout-dni-msg" class="text-muted"></small>
+            </div>
+
+            <div id="bloque-ruc" style="display:none;">
+                <label class="form-label">RUC</label>
+                <div class="d-flex gap-2">
+                    <input type="text" id="checkout-ruc" name="checkout_ruc" class="form-control" maxlength="11" placeholder="Ingrese RUC">
+                    <button type="button" class="btn btn-outline-main" id="btn-consultar-ruc">
+                        Consultar
+                    </button>
+                </div>
+                <small id="checkout-ruc-msg" class="text-muted"></small>
+
+                <div class="mt-3">
+                    <label class="form-label">Razón social</label>
+                    <input type="text" id="razon_social" name="razon_social" class="form-control" placeholder="Razón social">
+                </div>
+
+                <div class="mt-3">
+                    <label class="form-label">Dirección fiscal</label>
+                    <input type="text" id="direccion_fiscal" name="direccion_fiscal" class="form-control" placeholder="Dirección fiscal">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script src="{{ url_for('static', filename='js/document_lookup.js') }}"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const tipoComprobante = document.getElementById("tipo-comprobante");
+    const bloqueDni = document.getElementById("bloque-dni");
+    const bloqueRuc = document.getElementById("bloque-ruc");
+
+    tipoComprobante.addEventListener("change", function () {
+        bloqueDni.style.display = "none";
+        bloqueRuc.style.display = "none";
+
+        if (this.value === "boleta") {
+            bloqueDni.style.display = "block";
+        } else if (this.value === "factura") {
+            bloqueRuc.style.display = "block";
+        }
+    });
+
+    document.getElementById("btn-consultar-checkout-dni").addEventListener("click", function () {
+        const numero = document.getElementById("checkout-dni").value.trim();
+        const msg = document.getElementById("checkout-dni-msg");
+
+        msg.textContent = "Consultando...";
+
+        consultarDocumento({
+            tipo: "dni",
+            numero: numero,
+            onSuccess: function (data) {
+                msg.textContent = "DNI válido: " 
+                    + (data.nombres || "") + " "
+                    + (data.apellidoPaterno || "") + " "
+                    + (data.apellidoMaterno || "");
+            },
+            onError: function (mensaje) {
+                msg.textContent = mensaje;
+            }
+        });
+    });
+
+    document.getElementById("btn-consultar-ruc").addEventListener("click", function () {
+        const numero = document.getElementById("checkout-ruc").value.trim();
+        const msg = document.getElementById("checkout-ruc-msg");
+
+        msg.textContent = "Consultando...";
+
+        consultarDocumento({
+            tipo: "ruc",
+            numero: numero,
+            onSuccess: function (data) {
+                document.getElementById("razon_social").value = data.razonSocial || "";
+                document.getElementById("direccion_fiscal").value = data.direccion || "";
+                msg.textContent = "RUC consultado correctamente.";
+            },
+            onError: function (mensaje) {
+                msg.textContent = mensaje;
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

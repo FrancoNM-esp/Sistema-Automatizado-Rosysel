@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}Rosysel V.G. | Iniciar sesión{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="container">
+        <div class="row justify-content-center align-items-center min-vh-100 py-5">
+            <div class="col-lg-5 col-md-8 col-sm-10">
+                
+                <div class="auth-card">
+                    <div class="text-center mb-4">
+                        <h1 class="auth-title">Iniciar sesión</h1>
+                        <p class="auth-subtitle">
+                            Ingresa con tu nombre de usuario o correo electrónico
+                        </p>
+                    </div>
+
+                    <form method="POST" action="{{ url_for('auth.login') }}">
+                        <div class="mb-3">
+                            <label for="usuario" class="form-label auth-label">
+                                Usuario o correo electrónico
+                            </label>
+                            <input 
+                                type="text" 
+                                class="form-control auth-input" 
+                                id="usuario" 
+                                name="usuario"
+                                placeholder="Ingrese su usuario o correo"
+                                value="{{ form_data.usuario if form_data else '' }}"
+                            >
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="password" class="form-label auth-label">
+                                Contraseña
+                            </label>
+                            <input 
+                                type="password" 
+                                class="form-control auth-input" 
+                                id="password" 
+                                name="password"
+                                placeholder="Ingrese su contraseña"
+                            >
+                        </div>
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn auth-btn">
+                                Ingresar
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="auth-extra text-center mt-4">
+                        <p class="mb-2">¿No tienes cuenta?</p>
+                        <a href="{{ url_for('auth.register') }}" class="auth-link">Crear una cuenta</a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

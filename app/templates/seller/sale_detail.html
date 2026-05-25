@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Detalle de venta{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold mb-0">Detalle de venta #{{ venta.venID }}</h2>
+            <a href="{{ url_for('seller.dashboard') }}" class="btn btn-outline-main">
+                Volver
+            </a>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="card shadow-sm border-0 rounded-4 p-4 h-100">
+                    <h5 class="mb-3">Datos del cliente</h5>
+
+                    <p><strong>Nombre:</strong> {{ venta.usuNombres }} {{ venta.usuApellidoPaterno }} {{ venta.usuApellidoMaterno }}</p>
+                    <p><strong>Correo:</strong> {{ venta.usuCorreo }}</p>
+                    <p><strong>Tipo de entrega:</strong> {{ venta.tipoEntrega }}</p>
+                    <p><strong>Total:</strong> S/. {{ venta.venTotal }}</p>
+                    <p><strong>Estado actual:</strong> {{ venta.estadoEnvio if venta.estadoEnvio else 'Sin estado' }}</p>
+
+                    <hr>
+
+                    <h6>Datos de entrega</h6>
+                    <p><strong>DNI destinatario:</strong> {{ venta.envDniDestinatario if venta.envDniDestinatario else '-' }}</p>
+                    <p><strong>Nombres destinatario:</strong> {{ venta.envNombresDestinatario if venta.envNombresDestinatario else '-' }}</p>
+                    <p><strong>Apellido paterno:</strong> {{ venta.envApellidoPaternoDestinatario if venta.envApellidoPaternoDestinatario else '-' }}</p>
+                    <p><strong>Apellido materno:</strong> {{ venta.envApellidoMaternoDestinatario if venta.envApellidoMaternoDestinatario else '-' }}</p>
+                    <p><strong>Teléfono:</strong> {{ venta.envTelefonoDestinatario if venta.envTelefonoDestinatario else '-' }}</p>
+                    <p><strong>Dirección:</strong> {{ venta.envDireccion if venta.envDireccion else '-' }}</p>
+                    <p><strong>Referencia:</strong> {{ venta.envReferencia if venta.envReferencia else '-' }}</p>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card shadow-sm border-0 rounded-4 p-4">
+                    <h5 class="mb-3">Actualizar entrega</h5>
+
+                    <form method="POST" action="{{ url_for('seller.actualizar_venta', venta_id=venta.venID) }}" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label class="form-label">Estado de envío</label>
+                            <select name="estado_envio_id" class="form-select" required>
+                                <option value="1" {% if venta.estadoEnvioID == 1 %}selected{% endif %}>No enviado</option>
+                                <option value="2" {% if venta.estadoEnvioID == 2 %}selected{% endif %}>Enviado</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Código de rastreo</label>
+                            <input type="text" name="codigo_rastreo" class="form-control" value="{{ venta.envCodigoRastreo if venta.envCodigoRastreo else '' }}">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Código de recojo</label>
+                            <input type="text" name="codigo_recojo" class="form-control" value="{{ venta.envCodigoRecojo if venta.envCodigoRecojo else '' }}">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Imagen / evidencia</label><input type="file" name="imagen_evidencia" class="form-control" accept=".png,.jpg,.jpeg,.webp,.pdf">
+                            
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Mensaje del vendedor</label>
+                            <textarea name="mensaje_vendedor" class="form-control" rows="4">{{ venta.envMensajeVendedor if venta.envMensajeVendedor else '' }}</textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-main w-100">
+                            Guardar cambios
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 rounded-4 p-4 mt-4">
+            <h5 class="mb-3">Productos de la venta</h5>
+
+            {% if productos %}
+                <ul class="list-group">
+                    {% for item in productos %}
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>{{ item.proNombre }} (x{{ item.devCantidad }})</span>
+                            <span>S/. {{ item.devSubtotal }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div class="alert alert-info mb-0">
+                    No hay productos en esta venta.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

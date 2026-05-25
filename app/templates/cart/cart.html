@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+
+{% block title %}Mi Carrito{% endblock %}
+
+{% block content %}
+<section class="cart-page">
+    <div class="container">
+
+        <!-- CABECERA -->
+        <div class="d-flex align-items-center gap-3 mb-4 flex-wrap">
+            <div>
+                <h2 class="mb-1">Mi Carrito</h2>
+                {% if productos %}
+                    <p class="mb-0" style="color:var(--text-soft);font-size:0.92rem;">
+                        {{ productos|length }} producto{{ 's' if productos|length != 1 else '' }} en tu carrito
+                    </p>
+                {% endif %}
+            </div>
+            <a href="{{ url_for('product.lista_productos') }}" class="btn btn-outline-main ms-auto">
+                &#8592; Seguir comprando
+            </a>
+        </div>
+
+        {% if productos %}
+            <div class="row g-4 align-items-start">
+
+                <!-- ════════════ LISTA DE PRODUCTOS ════════════ -->
+                <div class="col-lg-8">
+                    {% for producto in productos %}
+                        <div class="cart-item-card card mb-3 shadow-sm border-0">
+                            <div class="row g-0 align-items-stretch">
+
+                                <!-- IMAGEN -->
+                                <div class="col-md-3 col-4">
+                                    {% if producto.imagen %}
+                                        {% if producto.imagen.startswith('http') %}
+                                            <img
+                                                src="{{ producto.imagen }}"
+                                                class="cart-product-image rounded-start"
+                                                alt="{{ producto.proNombre }}"
+                                                style="height:100%;min-height:140px;object-fit:cover;width:100%;"
+                                            >
+                                        {% else %}
+                                            <img
+                                                src="{{ url_for('static', filename=producto.imagen) }}"
+                                                class="cart-product-image rounded-start"
+                                                alt="{{ producto.proNombre }}"
+                                                style="height:100%;min-height:140px;object-fit:cover;width:100%;"
+                                            >
+                                        {% endif %}
+                                    {% else %}
+                                        <div class="d-flex align-items-center justify-content-center h-100 rounded-start"
+                                             style="background:var(--bg-soft);min-height:140px;">
+                                            <span style="font-size:2.5rem;">&#128722;</span>
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- INFO -->
+                                <div class="col-md-9 col-8">
+                                    <div class="card-body p-3 h-100 d-flex flex-column">
+
+                                        <h6 class="cart-product-name mb-1">{{ producto.proNombre }}</h6>
+
+                                        <p class="cart-product-desc mb-3">
+                                            {{ producto.proDescripcion[:70] if producto.proDescripcion else 'Sin descripción.' }}
+                                        </p>
+
+                                        <!-- PRECIO -->
+                                        <div class="mb-2">
+                                            {% if producto.promPorcentaje %}
+                                                <span style="text-decoration:line-through;color:var(--text-soft);font-size:0.88rem;margin-right:6px;">
+                                                    S/. {{ producto.proPrecioVenta }}
+                                                </span>
+                                                <span style="font-weight:800;color:var(--brand);font-size:1rem;">
+                                                    S/. {{ producto.decPrecioUnitario }}
+                                                </span>
+                                                <span class="badge ms-1" style="background:var(--brand);color:#fff;font-size:0.72rem;">
+                                                    -{{ producto.promPorcentaje }}%
+                                                </span>
+                                            {% else %}
+                                                <span style="font-weight:700;color:var(--text);font-size:0.97rem;">
+                                                    S/. {{ producto.decPrecioUnitario }} c/u
+                                                </span>
+                                            {% endif %}
+                                        </div>
+
+                                        <!-- CONTROLES CANTIDAD -->
+                                        <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+                                            <span style="font-size:0.85rem;color:var(--text-soft);font-weight:600;">Cantidad:</span>
+
+                                            <div class="cart-qty-group">
+                                                <form action="{{ url_for('cart.restar_producto', dec_id=producto.decID) }}" method="POST" class="m-0">
+                                                    <button type="submit" class="cart-qty-btn btn btn-sm">−</button>
+                                                </form>
+
+                                                <div class="cart-qty-number">{{ producto.decCantidad }}</div>
+
+                                                <form action="{{ url_for('cart.sumar_producto', dec_id=producto.decID) }}" method="POST" class="m-0">
+                                                    <button type="submit" class="cart-qty-btn btn btn-sm">+</button>
+                                                </form>
+                                            </div>
+
+                                            <span style="font-size:0.82rem;color:var(--text-soft);">
+                                                Stock: {{ producto.stockDisponible }}
+                                            </span>
+                                        </div>
+
+                                        <!-- PIE: SUBTOTAL + ELIMINAR -->
+                                        <div class="d-flex align-items-center justify-content-between mt-auto flex-wrap gap-2">
+                                            <span class="cart-subtotal">
+                                                Subtotal: S/. {{ producto.decSubtotal }}
+                                            </span>
+                                            <form action="{{ url_for('cart.eliminar_producto', dec_id=producto.decID) }}" method="POST">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                    Eliminar
+                                                </button>
+                                            </form>
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- ════════════ RESUMEN ════════════════════════ -->
+                <div class="col-lg-4">
+                    <div class="cart-summary-card card shadow-sm border-0">
+
+                        <h5 style="font-weight:800;color:var(--text);margin-bottom:16px;">
+                            Resumen del pedido
+                        </h5>
+
+                        <div class="d-flex justify-content-between mb-2"
+                             style="font-size:0.92rem;color:var(--text-soft);">
+                            <span>Subtotal ({{ productos|length }} productos)</span>
+                        </div>
+
+                        <div class="cart-total-amount mb-4">
+                            S/. {{ "%.2f"|format(subtotal_general) }}
+                        </div>
+
+                        <div class="d-flex align-items-center gap-2 mb-3"
+                             style="background:var(--bg-soft);border-radius:var(--r-sm);padding:10px 12px;">
+                            <span style="font-size:1rem;">&#128666;</span>
+                            <span style="font-size:0.82rem;color:var(--text-soft);">
+                                El costo de envío se calcula en el siguiente paso.
+                            </span>
+                        </div>
+
+                        <a href="{{ url_for('checkout.resumen') }}" class="btn btn-main w-100">
+                            Continuar compra &#8594;
+                        </a>
+
+                        <p class="text-center mt-3 mb-0" style="font-size:0.80rem;color:var(--text-soft);">
+                            &#128274; Compra 100% segura
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+        {% else %}
+            <!-- CARRITO VACÍO -->
+            <div class="cart-empty-box">
+                <span class="cart-empty-icon">&#128722;</span>
+                <h4 style="font-weight:800;color:var(--text);margin-bottom:10px;">Tu carrito está vacío</h4>
+                <p style="color:var(--text-soft);font-size:0.95rem;max-width:360px;margin:0 auto 24px;">
+                    Todavía no agregaste ningún producto. Explora nuestro catálogo y encuentra algo especial.
+                </p>
+                <a href="{{ url_for('product.lista_productos') }}" class="btn btn-main">
+                    Ver productos
+                </a>
+            </div>
+        {% endif %}
+
+    </div>
+</section>
+{% endblock %}

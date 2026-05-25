@@ -1,0 +1,343 @@
+{% extends 'admin/layout.html' %}
+
+{% block title %}Promociones{% endblock %}
+{% block page_title %}&#127881; Promociones y Descuentos{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+
+    <!-- ══ FORMULARIO NUEVA PROMOCIÓN ══ -->
+    <div class="col-lg-5">
+        <div class="admin-panel">
+            <h5 class="admin-panel-title">&#10010; Nueva promoción</h5>
+
+            <form action="{{ url_for('admin.crear_promocion') }}" method="POST">
+
+                <div class="mb-3">
+                    <label class="form-label">Producto</label>
+                    <select name="producto_id" class="form-select" required>
+                        <option value="">Seleccione un producto</option>
+                        {% for producto in productos %}
+                            <option value="{{ producto.proID }}">{{ producto.proNombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Nombre de la promoción</label>
+                    <input type="text" name="nombre" class="form-control"
+                           placeholder="Ej: Oferta de aniversario" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Descripción <span style="font-weight:400;color:var(--text-soft);">(opcional)</span></label>
+                    <textarea name="descripcion" class="form-control" rows="2"
+                              placeholder="Ej: Descuento especial por temporada kawaii"></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Porcentaje de descuento</label>
+                    <div style="position:relative;">
+                        <input type="number" name="porcentaje" step="0.01" min="1" max="100"
+                               class="form-control" placeholder="Ej: 15" required
+                               style="padding-right: 42px;">
+                        <span style="position:absolute;right:14px;top:50%;transform:translateY(-50%);
+                                     font-weight:700;color:var(--brand);font-size:1rem;pointer-events:none;">%</span>
+                    </div>
+                    <div class="form-text">Entre 1% y 100%</div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-6">
+                        <label class="form-label">Fecha inicio</label>
+                        <input type="date" name="fecha_inicio" class="form-control">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Fecha fin</label>
+                        <input type="date" name="fecha_fin" class="form-control">
+                    </div>
+                    <div class="col-12">
+                        <div class="form-text" style="margin-top:0;">
+                            &#128276; Si la fecha fin ya pasó, la promoción se marcará como Vencida automáticamente.
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-main w-100">
+                    &#128190; Guardar promoción
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ══ LISTA DE PROMOCIONES ══ -->
+    <div class="col-lg-7">
+        <div class="admin-panel">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:20px;">
+                <h5 class="admin-panel-title" style="margin-bottom:0;">&#128203; Promociones registradas</h5>
+                {% if promociones %}
+                    <span class="admin-badge badge-activo">{{ promociones | length }} registros</span>
+                {% endif %}
+            </div>
+
+            {% if promociones %}
+
+                <!-- TABLA — desktop -->
+                <div class="table-responsive d-none d-md-block">
+                    <table class="table admin-table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Producto / Promoción</th>
+                                <th>Descuento</th>
+                                <th>Vigencia</th>
+                                <th>Estado</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for promo in promociones %}
+                                <tr>
+                                    <td style="color:var(--text-soft);font-size:0.82rem;">
+                                        #{{ promo.promID }}
+                                    </td>
+
+                                    <td>
+                                        <p class="promo-product-name mb-1">{{ promo.proNombre }}</p>
+                                        <p class="promo-name mb-0">{{ promo.promNombre }}</p>
+                                        {% if promo.promDescripcion %}
+                                            <p class="promo-desc mb-0">{{ promo.promDescripcion }}</p>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        <span class="promo-discount-badge">
+                                            -{{ promo.promPorcentaje }}%
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <div class="promo-date-range">
+                                            {% if promo.promFechaInicio %}
+                                                <span>
+                                                    <span class="promo-date-label">Inicio</span>
+                                                    {{ promo.promFechaInicio }}
+                                                </span>
+                                            {% endif %}
+                                            {% if promo.promFechaFin %}
+                                                <span>
+                                                    <span class="promo-date-label">Fin</span>
+                                                    {{ promo.promFechaFin }}
+                                                </span>
+                                            {% else %}
+                                                <span style="color:var(--text-soft);font-size:0.8rem;">Sin fecha fin</span>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        {% if promo.estadoPromocionID == 1 %}
+                                            <span class="admin-badge badge-activo">&#9679; {{ promo.esprEstado }}</span>
+                                        {% elif promo.estadoPromocionID == 2 %}
+                                            <span class="admin-badge badge-inactivo">&#9679; {{ promo.esprEstado }}</span>
+                                        {% else %}
+                                            <span class="admin-badge badge-vencida">&#9679; {{ promo.esprEstado }}</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        <div class="d-flex flex-column gap-1">
+                                            {% if promo.estadoPromocionID == 3 %}
+                                                <span class="admin-badge badge-vencida">Vencida</span>
+                                            {% else %}
+                                                <form action="{{ url_for('admin.cambiar_estado_promocion_route', promocion_id=promo.promID, estado_actual=promo.estadoPromocionID) }}"
+                                                      method="POST">
+                                                    {% if promo.estadoPromocionID == 1 %}
+                                                        <button type="submit"
+                                                                class="btn btn-sm btn-outline-danger"
+                                                                style="border-radius:var(--r-pill);font-weight:700;font-size:0.78rem;padding:5px 13px;white-space:nowrap;width:100%;">
+                                                            &#9744; Desactivar
+                                                        </button>
+                                                    {% else %}
+                                                        <button type="submit"
+                                                                class="btn btn-sm btn-outline-success"
+                                                                style="border-radius:var(--r-pill);font-weight:700;font-size:0.78rem;padding:5px 13px;white-space:nowrap;width:100%;">
+                                                            &#9745; Activar
+                                                        </button>
+                                                    {% endif %}
+                                                </form>
+                                            {% endif %}
+
+                                            <!-- Form eliminar: sin onsubmit, JS abre modal -->
+                                            <form id="del-form-{{ promo.promID }}"
+                                                  action="{{ url_for('admin.eliminar_promocion_route', promocion_id=promo.promID) }}"
+                                                  method="POST">
+                                                <button type="button"
+                                                        class="btn btn-sm btn-outline-danger"
+                                                        style="border-radius:var(--r-pill);font-weight:700;font-size:0.78rem;padding:5px 13px;white-space:nowrap;width:100%;opacity:0.78;"
+                                                        data-delete-promo
+                                                        data-delete-form="del-form-{{ promo.promID }}"
+                                                        data-promo-name="{{ promo.promNombre }}">
+                                                    &#128465; Eliminar
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- CARDS — mobile -->
+                <div class="d-md-none">
+                    {% for promo in promociones %}
+                        <div style="background:var(--bg-page);border:1px solid var(--border-xs);border-radius:var(--r-lg);
+                                    padding:16px;margin-bottom:12px;position:relative;overflow:hidden;">
+
+                            <!-- Borde izquierdo según estado -->
+                            <div style="position:absolute;left:0;top:0;bottom:0;width:4px;
+                                        background:{% if promo.estadoPromocionID == 1 %}var(--brand){% elif promo.estadoPromocionID == 2 %}#a71d2a{% else %}#6c757d{% endif %};
+                                        border-radius:var(--r-pill) 0 0 var(--r-pill);"></div>
+
+                            <div style="padding-left:8px;">
+                                <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px;">
+                                    <div>
+                                        <p class="promo-product-name mb-1">{{ promo.proNombre }}</p>
+                                        <p class="promo-name mb-0">{{ promo.promNombre }}</p>
+                                    </div>
+                                    <span class="promo-discount-badge" style="flex-shrink:0;">
+                                        -{{ promo.promPorcentaje }}%
+                                    </span>
+                                </div>
+
+                                {% if promo.promDescripcion %}
+                                    <p class="promo-desc mb-2">{{ promo.promDescripcion }}</p>
+                                {% endif %}
+
+                                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                                    <div>
+                                        {% if promo.estadoPromocionID == 1 %}
+                                            <span class="admin-badge badge-activo">&#9679; {{ promo.esprEstado }}</span>
+                                        {% elif promo.estadoPromocionID == 2 %}
+                                            <span class="admin-badge badge-inactivo">&#9679; {{ promo.esprEstado }}</span>
+                                        {% else %}
+                                            <span class="admin-badge badge-vencida">&#9679; {{ promo.esprEstado }}</span>
+                                        {% endif %}
+                                        {% if promo.promFechaFin %}
+                                            <span style="font-size:0.75rem;color:var(--text-soft);margin-left:6px;">
+                                                Vence: {{ promo.promFechaFin }}
+                                            </span>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="d-flex gap-2 flex-wrap">
+                                        {% if promo.estadoPromocionID != 3 %}
+                                            <form action="{{ url_for('admin.cambiar_estado_promocion_route', promocion_id=promo.promID, estado_actual=promo.estadoPromocionID) }}"
+                                                  method="POST">
+                                                {% if promo.estadoPromocionID == 1 %}
+                                                    <button type="submit"
+                                                            class="btn btn-sm btn-outline-danger"
+                                                            style="border-radius:var(--r-pill);font-weight:700;font-size:0.75rem;padding:4px 12px;">
+                                                        Desactivar
+                                                    </button>
+                                                {% else %}
+                                                    <button type="submit"
+                                                            class="btn btn-sm btn-outline-success"
+                                                            style="border-radius:var(--r-pill);font-weight:700;font-size:0.75rem;padding:4px 12px;">
+                                                        Activar
+                                                    </button>
+                                                {% endif %}
+                                            </form>
+                                        {% endif %}
+
+                                        <!-- Form eliminar card: sin onsubmit, JS abre modal -->
+                                        <form id="del-form-mob-{{ promo.promID }}"
+                                              action="{{ url_for('admin.eliminar_promocion_route', promocion_id=promo.promID) }}"
+                                              method="POST">
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-danger"
+                                                    style="border-radius:var(--r-pill);font-weight:700;font-size:0.75rem;padding:4px 12px;opacity:0.78;"
+                                                    data-delete-promo
+                                                    data-delete-form="del-form-mob-{{ promo.promID }}"
+                                                    data-promo-name="{{ promo.promNombre }}">
+                                                &#128465; Eliminar
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+            {% else %}
+                <!-- EMPTY STATE -->
+                <div class="admin-empty">
+                    <span class="admin-empty-icon">&#127881;</span>
+                    <p class="admin-empty-title">No hay promociones registradas</p>
+                    <p class="admin-empty-text">
+                        Crea tu primera promoción usando el formulario de la izquierda.
+                        Puedes aplicar descuentos por porcentaje a cualquier producto del catálogo.
+                    </p>
+                </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+</div>
+
+<!-- ══════════════════ MODAL ELIMINAR PROMOCIÓN ══════════════════ -->
+<div class="modal fade admin-delete-modal" id="deletePromoModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header admin-delete-modal-header">
+                <h5 class="modal-title">&#128465; Eliminar promoción</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body admin-delete-modal-body">
+                <p class="mb-2" style="color:var(--text);">¿Seguro que deseas eliminar esta promoción?</p>
+                <p class="admin-delete-promo-name" id="deletePromoName"></p>
+                <p class="admin-delete-warning">&#9888; Esta acción no se puede deshacer.</p>
+            </div>
+            <div class="modal-footer admin-delete-modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                    Cancelar
+                </button>
+                <button type="button" class="btn btn-danger fw-bold" id="deletePromoConfirm">
+                    &#128465; Eliminar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    var modalEl  = document.getElementById('deletePromoModal');
+    var nameEl   = document.getElementById('deletePromoName');
+    var confirmBtn = document.getElementById('deletePromoConfirm');
+    var modal    = new bootstrap.Modal(modalEl);
+    var target   = null;
+
+    document.querySelectorAll('[data-delete-promo]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            target  = document.getElementById(this.dataset.deleteForm);
+            nameEl.textContent = '«' + this.dataset.promoName + '»';
+            modal.show();
+        });
+    });
+
+    confirmBtn.addEventListener('click', function () {
+        if (target) {
+            modal.hide();
+            target.submit();
+        }
+    });
+})();
+</script>
+{% endblock %}

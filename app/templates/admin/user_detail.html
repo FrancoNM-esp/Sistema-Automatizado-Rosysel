@@ -1,0 +1,111 @@
+{% extends 'admin/layout.html' %}
+
+{% block title %}Detalle de Usuario{% endblock %}
+{% block page_title %}Detalle de Usuario{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <a href="{{ url_for('admin.usuarios') }}" class="btn btn-outline-main shadow-sm rounded-pill px-4 py-2">
+        ← Volver a usuarios
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="admin-panel h-100">
+            <h5 class="admin-panel-title">👤 Datos del usuario</h5>
+
+            <p><strong>ID:</strong> {{ usuario.usuID }}</p>
+            <p><strong>Username:</strong> {{ usuario.usuUserName }}</p>
+            <p><strong>Nombre:</strong> {{ usuario.usuNombres }} {{ usuario.usuApellidoPaterno }} {{ usuario.usuApellidoMaterno }}</p>
+            <p><strong>Correo:</strong> {{ usuario.usuCorreo }}</p>
+            <p><strong>DNI:</strong> {{ usuario.usuDNI }}</p>
+            <p><strong>Fecha de nacimiento:</strong> {{ usuario.usuFechaNacimiento }}</p>
+            <p><strong>Rol:</strong> {{ usuario.rolNombre }}</p>
+
+            <p>
+                <strong>Estado:</strong>
+                {% if usuario.esuEstado == 'Activo' %}
+                    <span class="admin-badge badge-activo">{{ usuario.esuEstado }}</span>
+                {% else %}
+                    <span class="admin-badge badge-inactivo">{{ usuario.esuEstado }}</span>
+                {% endif %}
+            </p>
+
+            <form action="{{ url_for('admin.cambiar_estado_usuario_route', usuario_id=usuario.usuID) }}" method="POST" class="mt-3">
+                {% if usuario.esuEstado == 'Activo' %}
+                    <button type="submit" class="btn btn-outline-danger">
+                        Desactivar usuario
+                    </button>
+                {% else %}
+                    <button type="submit" class="btn btn-outline-success">
+                        Activar usuario
+                    </button>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="admin-panel h-100">
+            <h5 class="admin-panel-title">📊 Resumen de compras</h5>
+
+            <p><strong>Total de compras:</strong> {{ usuario.totalCompras }}</p>
+            <p><strong>Total gastado:</strong> S/. {{ usuario.totalGastado }}</p>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="admin-panel">
+            <h5 class="admin-panel-title">🛒 Historial de compras</h5>
+
+            <div class="table-responsive">
+                <table class="table admin-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>ID Venta</th>
+                            <th>Total</th>
+                            <th>Tipo entrega</th>
+                            <th>Estado</th>
+                            <th>Fecha</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in historial %}
+                            <tr>
+                                <td>#{{ item.venID }}</td>
+                                <td>S/. {{ item.venTotal }}</td>
+                                <td>{{ item.tipoEntrega }}</td>
+                                <td>
+                                    {% if item.estadoVenta == 'Pendiente' %}
+                                        <span class="admin-badge badge-pendiente">{{ item.estadoVenta }}</span>
+                                    {% elif item.estadoVenta in ['Pagada', 'Activo', 'Confirmado'] %}
+                                        <span class="admin-badge badge-pagado">{{ item.estadoVenta }}</span>
+                                    {% elif item.estadoVenta in ['Cancelado', 'Anulada', 'Inactivo'] %}
+                                        <span class="admin-badge badge-cancelado">{{ item.estadoVenta }}</span>
+                                    {% else %}
+                                        <span class="admin-badge badge-default">{{ item.estadoVenta }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ item.venFechaRegistro }}</td>
+                                <td>
+                                    <a href="{{ url_for('admin.detalle_venta', venta_id=item.venID) }}" class="btn btn-sm btn-outline-main">
+                                        Ver venta
+                                    </a>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">
+                                    Este usuario aún no tiene compras registradas.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

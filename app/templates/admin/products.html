@@ -1,0 +1,97 @@
+{% extends 'admin/layout.html' %}
+
+{% block title %}Productos Admin{% endblock %}
+{% block page_title %}Productos{% endblock %}
+
+{% block content %}
+<div class="admin-panel">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h5 class="admin-panel-title mb-0">Lista de productos</h5>
+
+        <a href="{{ url_for('admin.nuevo_producto') }}" class="btn btn-main">
+            + Nuevo producto
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table admin-table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Imagen</th>
+                    <th>Nombre</th>
+                    <th>Categoría</th>
+                    <th>Precio</th>
+                    <th>Estado</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for producto in productos %}
+                    <tr>
+                        <td>{{ producto.proID }}</td>
+
+                        <td>
+                            {% if producto.imagen %}
+                                {% if producto.imagen.startswith('http') %}
+                                    <img
+                                        src="{{ producto.imagen }}"
+                                        alt="{{ producto.proNombre }}"
+                                        class="admin-product-thumb"
+                                    >
+                                {% else %}
+                                    <img
+                                        src="{{ url_for('static', filename=producto.imagen) }}"
+                                        alt="{{ producto.proNombre }}"
+                                        class="admin-product-thumb"
+                                    >
+                                {% endif %}
+                            {% else %}
+                                <img
+                                    src="https://via.placeholder.com/80x80"
+                                    alt="{{ producto.proNombre }}"
+                                    class="admin-product-thumb"
+                                >
+                            {% endif %}
+                        </td>
+
+                        <td>{{ producto.proNombre }}</td>
+                        <td>{{ producto.catNombre }}</td>
+                        <td>S/. {{ producto.proPrecioVenta }}</td>
+                        <td>{{ producto.espEstado }}</td>
+
+                        <td>
+                            <div class="d-flex flex-column gap-2">
+                                <a
+                                    href="{{ url_for('admin.editar_producto', producto_id=producto.proID) }}"
+                                    class="btn btn-sm btn-outline-main"
+                                >
+                                    Editar
+                                </a>
+
+                                <form action="{{ url_for('admin.cambiar_estado_producto_route', producto_id=producto.proID) }}" method="POST">
+                                    {% if producto.espEstado == 'Activo' %}
+                                        <button type="submit" class="btn btn-sm btn-outline-danger w-100">
+                                            Desactivar
+                                        </button>
+                                    {% else %}
+                                        <button type="submit" class="btn btn-sm btn-outline-success w-100">
+                                            Activar
+                                        </button>
+                                    {% endif %}
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            No hay productos registrados por ahora.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

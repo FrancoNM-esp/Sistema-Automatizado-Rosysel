@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}Editar Perfil{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 class="fw-bold mb-0">Editar perfil</h2>
+                    <a href="{{ url_for('profile.perfil') }}" class="btn btn-outline-main">
+                        Volver al perfil
+                    </a>
+                </div>
+
+                <div class="card shadow-sm border-0 rounded-4 p-4">
+                    <form action="{{ url_for('profile.guardar_edicion_perfil') }}" method="POST">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Username</label>
+                                <input type="text" class="form-control" value="{{ usuario.usuUserName }}" disabled>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">DNI</label>
+                                <input type="text" class="form-control" value="{{ usuario.usuDNI }}" disabled>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Nombres</label>
+                                <input type="text" name="nombres" class="form-control" value="{{ usuario.usuNombres }}" required>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Apellido paterno</label>
+                                <input type="text" name="apellido_paterno" class="form-control" value="{{ usuario.usuApellidoPaterno }}" required>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Apellido materno</label>
+                                <input type="text" name="apellido_materno" class="form-control" value="{{ usuario.usuApellidoMaterno }}" required>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Correo</label>
+                                <input type="email" name="correo" class="form-control" value="{{ usuario.usuCorreo }}" required>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Fecha de nacimiento</label>
+                                <input type="text" class="form-control" value="{{ usuario.usuFechaNacimiento }}" disabled>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-main w-100">
+                            Guardar cambios
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

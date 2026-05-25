@@ -1,0 +1,304 @@
+{% extends 'admin/layout.html' %}
+
+{% block title %}Detalle de Venta{% endblock %}
+{% block page_title %}Detalle de Venta #{{ venta.venID }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 sale-detail-header">
+    <a href="{{ url_for('admin.ventas') }}" class="btn btn-outline-main shadow-sm rounded-pill px-4 py-2">
+        ← Volver a ventas
+    </a>
+
+    <span class="admin-user-badge">
+        {{ session.get('nombres') }}
+    </span>
+</div>
+
+<div class="row g-4">
+
+    <!-- DATOS CLIENTE -->
+    <div class="col-lg-6">
+        <div class="admin-panel h-100">
+            <h5 class="admin-panel-title">Datos del cliente</h5>
+
+            <p><strong>Usuario:</strong> {{ venta.usuUserName }}</p>
+            <p><strong>Nombre:</strong> {{ venta.usuNombres }} {{ venta.usuApellidoPaterno }} {{ venta.usuApellidoMaterno }}</p>
+            <p><strong>Correo:</strong> {{ venta.usuCorreo }}</p>
+            <p><strong>DNI:</strong> {{ venta.usuDNI }}</p>
+
+            <hr class="my-3">
+
+            <h6 class="fw-bold">Datos de entrega</h6>
+
+            <p>
+                <strong>DNI destinatario:</strong>
+                {{ venta.envDniDestinatario if venta.envDniDestinatario else 'Sin registro' }}
+            </p>
+
+            <p>
+                <strong>Nombre destinatario:</strong>
+                {{ venta.envNombresDestinatario }} {{ venta.envApellidoPaternoDestinatario }} {{ venta.envApellidoMaternoDestinatario }}
+            </p>
+
+            <p>
+                <strong>Teléfono:</strong>
+                {{ venta.envTelefonoDestinatario if venta.envTelefonoDestinatario else 'Sin registro' }}
+            </p>
+
+            <p>
+                <strong>Dirección:</strong>
+                {{ venta.envDireccion if venta.envDireccion else 'Sin registro' }}
+            </p>
+
+            <p>
+                <strong>Referencia:</strong>
+                {{ venta.envReferencia if venta.envReferencia else '-' }}
+            </p>
+
+        </div>
+    </div>
+
+    <!-- RESUMEN -->
+    <div class="col-lg-6">
+        <div class="admin-panel h-100">
+            <h5 class="admin-panel-title">Resumen de la venta</h5>
+
+            <p><strong>Subtotal:</strong> S/. {{ venta.venSubtotal }}</p>
+            <p><strong>Delivery:</strong> S/. {{ venta.venCostoDelivery }}</p>
+            <p><strong>Total:</strong> S/. {{ venta.venTotal }}</p>
+            <p><strong>Fecha:</strong> {{ venta.venFechaRegistro }}</p>
+            <p><strong>Tipo de entrega:</strong> {{ venta.tipoEntrega }}</p>
+
+            <p>
+                <strong>Estado de venta:</strong>
+                {% if venta.estadoVenta == 'Pendiente' %}
+                    <span class="admin-badge badge-pendiente">{{ venta.estadoVenta }}</span>
+                {% elif venta.estadoVenta in ['Pagada', 'Activo', 'Confirmado'] %}
+                    <span class="admin-badge badge-pagado">{{ venta.estadoVenta }}</span>
+                {% elif venta.estadoVenta in ['Cancelado', 'Anulada', 'Inactivo'] %}
+                    <span class="admin-badge badge-cancelado">{{ venta.estadoVenta }}</span>
+                {% else %}
+                    <span class="admin-badge badge-default">{{ venta.estadoVenta }}</span>
+                {% endif %}
+            </p>
+
+            <p>
+                <strong>Estado de envío:</strong>
+                {% if venta.estadoEnvio %}
+                    {% if venta.estadoEnvio in ['No enviado', 'Pendiente'] %}
+                        <span class="admin-badge badge-pendiente">{{ venta.estadoEnvio }}</span>
+                    {% elif venta.estadoEnvio in ['Enviado', 'Entregado', 'Confirmado'] %}
+                        <span class="admin-badge badge-enviado">{{ venta.estadoEnvio }}</span>
+                    {% else %}
+                        <span class="admin-badge badge-default">{{ venta.estadoEnvio }}</span>
+                    {% endif %}
+                {% else %}
+                    <span class="admin-badge badge-default">Sin registro</span>
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <!-- PAGO Y COMPROBANTE -->
+    <div class="col-lg-6">
+        <div class="admin-panel h-100">
+            <h5 class="admin-panel-title">Pago y comprobante</h5>
+
+            <p><strong>Método de pago:</strong> {{ venta.metodoPago if venta.metodoPago else 'Sin registro' }}</p>
+
+            <p>
+                <strong>Estado de pago:</strong>
+                {% if venta.estadoPago %}
+                    {% if venta.estadoPago == 'Pendiente' %}
+                        <span class="admin-badge badge-pendiente">{{ venta.estadoPago }}</span>
+                    {% elif venta.estadoPago in ['Confirmado', 'Pagado'] %}
+                        <span class="admin-badge badge-confirmado">{{ venta.estadoPago }}</span>
+                    {% elif venta.estadoPago == 'Rechazado' %}
+                        <span class="admin-badge badge-rechazado">{{ venta.estadoPago }}</span>
+                    {% else %}
+                        <span class="admin-badge badge-default">{{ venta.estadoPago }}</span>
+                    {% endif %}
+                {% else %}
+                    <span class="admin-badge badge-default">Sin registro</span>
+                {% endif %}
+            </p>
+
+            <p><strong>Número de operación:</strong> {{ venta.pagNumeroOperacion if venta.pagNumeroOperacion else 'Sin registro' }}</p>
+            <p><strong>Monto pagado:</strong> {{ venta.pagMonto if venta.pagMonto else 'Sin registro' }}</p>
+
+            {% if venta.pagImagenComprobante %}
+                <p>
+                    <strong>Comprobante de pago:</strong>
+                    <a href="{{ url_for('static', filename=venta.pagImagenComprobante) }}" target="_blank">
+                        Ver archivo
+                    </a>
+                </p>
+            {% endif %}
+
+            <hr>
+
+            <p>
+                <strong>Tipo de comprobante:</strong>
+                {% if venta.tipoComprobante %}
+                    {% if venta.tipoComprobante == 'Boleta' %}
+                        <span class="admin-badge badge-boleta">{{ venta.tipoComprobante }}</span>
+                    {% elif venta.tipoComprobante == 'Factura' %}
+                        <span class="admin-badge badge-factura">{{ venta.tipoComprobante }}</span>
+                    {% else %}
+                        <span class="admin-badge badge-default">{{ venta.tipoComprobante }}</span>
+                    {% endif %}
+                {% else %}
+                    <span class="admin-badge badge-default">Sin registro</span>
+                {% endif %}
+            </p>
+
+            <p><strong>Número comprobante:</strong> {{ venta.comNumero if venta.comNumero else 'Sin registro' }}</p>
+
+            {% if venta.comRuc %}
+                <p><strong>RUC:</strong> {{ venta.comRuc }}</p>
+            {% endif %}
+
+            {% if venta.comRazonSocial %}
+                <p><strong>Razón Social:</strong> {{ venta.comRazonSocial }}</p>
+            {% endif %}
+
+            {% if venta.comNumero %}
+                <div class="mt-3 d-flex gap-2 flex-wrap">
+                    {% if venta.tipoComprobante == 'Boleta' %}
+                        <a href="{{ url_for('receipt.boleta_pdf', venta_id=venta.venID) }}" class="btn btn-sm btn-main">
+                            Descargar PDF
+                        </a>
+                    {% elif venta.tipoComprobante == 'Factura' %}
+                        <a href="{{ url_for('receipt.factura_pdf', venta_id=venta.venID) }}" class="btn btn-sm btn-main">
+                            Descargar PDF
+                        </a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- DATOS ENTREGA SOLO LECTURA -->
+    <div class="col-lg-6">
+        <div class="admin-panel h-100">
+            <h5 class="admin-panel-title">🚚 Datos de entrega</h5>
+
+            <p><strong>Estado de envío:</strong> {{ venta.estadoEnvio if venta.estadoEnvio else 'Sin registro' }}</p>
+            <p><strong>DNI destinatario:</strong> {{ venta.envDniDestinatario if venta.envDniDestinatario else '-' }}</p>
+            <p><strong>Nombre destinatario:</strong> {{ venta.envNombresDestinatario if venta.envNombresDestinatario else '-' }} {{ venta.envApellidoPaternoDestinatario if venta.envApellidoPaternoDestinatario else '' }} {{ venta.envApellidoMaternoDestinatario if venta.envApellidoMaternoDestinatario else '' }}</p>
+            <p><strong>Teléfono:</strong> {{ venta.envTelefonoDestinatario if venta.envTelefonoDestinatario else '-' }}</p>
+            <p><strong>Dirección:</strong> {{ venta.envDireccion if venta.envDireccion else '-' }}</p>
+            <p><strong>Referencia:</strong> {{ venta.envReferencia if venta.envReferencia else '-' }}</p>
+            <p><strong>Código de rastreo:</strong> {{ venta.envCodigoRastreo if venta.envCodigoRastreo else '-' }}</p>
+            <p><strong>Código de recojo:</strong> {{ venta.envCodigoRecojo if venta.envCodigoRecojo else '-' }}</p>
+
+            {% if venta.envMensajeVendedor %}
+                <div class="alert alert-info mt-3">
+                    <strong>Mensaje vendedor:</strong><br>
+                    {{ venta.envMensajeVendedor }}
+                </div>
+            {% endif %}
+
+            {% if venta.envImagenEvidencia %}
+                <p>
+                    <strong>Evidencia:</strong>
+                    <a href="{{ url_for('static', filename=venta.envImagenEvidencia) }}" target="_blank">
+                        Ver archivo
+                    </a>
+                </p>
+            {% endif %}
+
+            <div class="alert alert-light border mt-3 mb-0">
+                Esta información es gestionada desde el panel vendedor.
+            </div>
+        </div>
+    </div>
+
+    <!-- PRODUCTOS -->
+    <div class="col-12">
+        <div class="admin-panel">
+            <h5 class="admin-panel-title">Productos comprados</h5>
+
+            <div class="table-responsive">
+                <table class="table admin-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>ID Detalle</th>
+                            <th>Producto</th>
+                            <th>Cantidad</th>
+                            <th>Precio venta</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in productos %}
+                            <tr>
+                                <td>{{ item.devID }}</td>
+                                <td>{{ item.proNombre }}</td>
+                                <td>{{ item.devCantidad }}</td>
+                                <td>S/. {{ item.devPrecioVenta }}</td>
+                                <td>S/. {{ item.devSubtotal }}</td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">
+                                    No hay productos en esta venta.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- HISTORIAL -->
+    <div class="col-12">
+        <div class="admin-panel">
+            <h5 class="admin-panel-title">Historial de compras del cliente</h5>
+
+            <div class="table-responsive">
+                <table class="table admin-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>ID Venta</th>
+                            <th>Total</th>
+                            <th>Tipo entrega</th>
+                            <th>Estado</th>
+                            <th>Fecha</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in historial_cliente %}
+                            <tr {% if item.venID == venta.venID %}class="row-selected"{% endif %}>
+                                <td>#{{ item.venID }}</td>
+                                <td>S/. {{ item.venTotal }}</td>
+                                <td>{{ item.tipoEntrega }}</td>
+                                <td>
+                                    {% if item.estadoVenta == 'Pendiente' %}
+                                        <span class="admin-badge badge-pendiente">{{ item.estadoVenta }}</span>
+                                    {% elif item.estadoVenta in ['Pagada', 'Activo', 'Confirmado'] %}
+                                        <span class="admin-badge badge-pagado">{{ item.estadoVenta }}</span>
+                                    {% elif item.estadoVenta in ['Cancelado', 'Anulada', 'Inactivo'] %}
+                                        <span class="admin-badge badge-cancelado">{{ item.estadoVenta }}</span>
+                                    {% else %}
+                                        <span class="admin-badge badge-default">{{ item.estadoVenta }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ item.venFechaRegistro }}</td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">
+                                    No hay historial disponible.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

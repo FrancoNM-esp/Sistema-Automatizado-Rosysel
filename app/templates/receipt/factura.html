@@ -1,0 +1,54 @@
+{% extends 'payment/payment_layout.html' %}
+
+{% block title %}Factura electrónica{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="receipt-page">
+        <div class="receipt-card">
+
+            <div class="receipt-icon">&#10004;</div>
+
+            <p class="receipt-title">¡Comprobante generado!</p>
+
+            <p class="receipt-number">{{ numero }}</p>
+
+            <div class="receipt-info">
+                <div class="receipt-info-row">
+                    <span class="receipt-info-label">Pedido</span>
+                    <span class="receipt-info-value">#{{ venta_id }}</span>
+                </div>
+                <div class="receipt-info-row">
+                    <span class="receipt-info-label">Tipo</span>
+                    <span class="receipt-info-value">Factura electrónica</span>
+                </div>
+                <div class="receipt-info-row">
+                    <span class="receipt-info-label">RUC</span>
+                    <span class="receipt-info-value">{{ ruc }}</span>
+                </div>
+                <div class="receipt-info-row">
+                    <span class="receipt-info-label">Razón social</span>
+                    <span class="receipt-info-value">{{ razon_social }}</span>
+                </div>
+            </div>
+
+            <p style="font-size:0.88rem;color:var(--text-soft);margin-bottom:28px;">
+                Este comprobante corresponde a la compra registrada en el sistema.
+            </p>
+
+            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                <a href="{{ url_for('receipt.factura_pdf', venta_id=venta_id) }}" class="btn btn-main">
+                    &#128229; Descargar PDF
+                </a>
+                <a href="{{ url_for('profile.pedidos') }}" class="btn btn-outline-main">
+                    Mis pedidos
+                </a>
+                <a href="{{ url_for('product.lista_productos') }}" class="btn btn-outline-main">
+                    Seguir comprando
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

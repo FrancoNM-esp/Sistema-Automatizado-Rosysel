@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+
+{% block title %}Mis Teléfonos{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+
+        <!-- CABECERA -->
+        <div class="profile-page-header">
+            <div>
+                <h2>&#128222; Mis teléfonos</h2>
+                <p>Administra tus números de contacto para compras y entregas.</p>
+            </div>
+            <a href="{{ url_for('profile.perfil') }}" class="btn btn-outline-main">
+                &#8592; Volver al perfil
+            </a>
+        </div>
+
+        <div class="row g-4">
+
+            <!-- FORMULARIO AGREGAR -->
+            <div class="col-lg-5">
+                <div class="profile-form-card">
+                    <h5>Agregar teléfono</h5>
+
+                    <form action="{{ url_for('profile.agregar_telefono') }}" method="POST">
+                        <div class="mb-3">
+                            <label class="form-label">Tipo de teléfono</label>
+                            <input type="text" name="tipo_telefono" class="form-control"
+                                   placeholder="Ej: Personal, casa, trabajo" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Número de teléfono</label>
+                            <input type="text" name="telefono" class="form-control"
+                                   placeholder="Ingrese su número"
+                                   maxlength="9"
+                                   pattern="[0-9]{9}"
+                                   inputmode="numeric"
+                                   required>
+                        </div>
+
+                        <div class="form-check mb-4">
+                            <input class="form-check-input" type="checkbox" value="1"
+                                   name="principal" id="principalTelefono">
+                            <label class="form-check-label" for="principalTelefono">
+                                Marcar como predeterminado
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn btn-main w-100">
+                            Guardar teléfono
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- LISTA DE TELÉFONOS -->
+            <div class="col-lg-7">
+                <div class="profile-list-card">
+                    <h5>Teléfonos registrados</h5>
+
+                    {% if telefonos %}
+
+                        {% for telefono in telefonos %}
+                            <div class="profile-item-card">
+
+                                <!-- INFO -->
+                                <div>
+                                    <p class="profile-item-label">Tipo</p>
+                                    <div class="d-flex align-items-center gap-2 mb-1">
+                                        <p class="profile-item-value mb-0">{{ telefono.telTipoTelefono }}</p>
+                                        {% if telefono.telPrincipal %}
+                                            <span class="badge-default-item">&#10003; Predeterminado</span>
+                                        {% endif %}
+                                    </div>
+                                    <p class="profile-item-sub">{{ telefono.telTelefono }}</p>
+                                </div>
+
+                                <!-- ACCIONES -->
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                    {% if not telefono.telPrincipal %}
+                                        <form action="{{ url_for('profile.telefono_principal', tel_id=telefono.telID) }}" method="POST">
+                                            <button type="submit" class="btn btn-sm btn-outline-main">
+                                                Predeterminar
+                                            </button>
+                                        </form>
+                                    {% endif %}
+
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-secondary"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#editarTelefono{{ telefono.telID }}">
+                                        Editar
+                                    </button>
+
+                                    <form action="{{ url_for('profile.eliminar_telefono', tel_id=telefono.telID) }}" method="POST">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            Eliminar
+                                        </button>
+                                    </form>
+                                </div>
+
+                            </div>
+
+                            <!-- MODAL EDITAR -->
+                            <div class="modal fade" id="editarTelefono{{ telefono.telID }}" tabindex="-1">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title fw-bold">Editar teléfono</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+
+                                        <form action="{{ url_for('profile.actualizar_telefono', tel_id=telefono.telID) }}" method="POST">
+                                            <div class="modal-body">
+                                                <div class="mb-3">
+                                                    <label class="form-label">Tipo de teléfono</label>
+                                                    <input type="text"
+                                                           name="tipo_telefono"
+                                                           class="form-control"
+                                                           value="{{ telefono.telTipoTelefono }}"
+                                                           required>
+                                                </div>
+
+                                                <div class="mb-3">
+                                                    <label class="form-label">Número de teléfono</label>
+                                                    <input type="text"
+                                                           name="telefono"
+                                                           class="form-control"
+                                                           value="{{ telefono.telTelefono }}"
+                                                           maxlength="9"
+                                                           pattern="[0-9]{9}"
+                                                           inputmode="numeric"
+                                                           required>
+                                                </div>
+
+                                                <div class="form-check">
+                                                    <input class="form-check-input"
+                                                           type="checkbox"
+                                                           value="1"
+                                                           name="principal"
+                                                           id="editarPrincipalTelefono{{ telefono.telID }}"
+                                                           {% if telefono.telPrincipal %}checked{% endif %}>
+                                                    <label class="form-check-label"
+                                                           for="editarPrincipalTelefono{{ telefono.telID }}">
+                                                        Marcar como predeterminado
+                                                    </label>
+                                                </div>
+                                            </div>
+
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-outline-secondary"
+                                                        data-bs-dismiss="modal">
+                                                    Cancelar
+                                                </button>
+                                                <button type="submit" class="btn btn-main">
+                                                    Guardar cambios
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+
+                        {% endfor %}
+
+                    {% else %}
+                        <div style="text-align:center;padding:32px 0;">
+                            <span style="font-size:2.5rem;display:block;margin-bottom:12px;">&#128222;</span>
+                            <p style="color:var(--text-soft);font-size:0.9rem;margin:0;">
+                                Aún no tienes teléfonos registrados.
+                            </p>
+                        </div>
+                    {% endif %}
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+{% endblock %}
